@@ -6,9 +6,6 @@ export default function Home() {
           V
         </div>
         <h1 className="text-2xl font-semibold tracking-tight text-white">Video App</h1>
-        <p className="mt-2 text-sm leading-6 text-zinc-400">
-          Safelink, pemutar video, dan panel admin.
-        </p>
       </div>
     </main>
   );
