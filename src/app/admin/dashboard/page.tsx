@@ -7,6 +7,7 @@ import DeviceChart from "@/components/admin/charts/DeviceChart";
 import TopLinksChart from "@/components/admin/charts/TopLinksChart";
 import { getSession } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { buildClicksChart, buildDeviceChart, dayLabel, startOfDay } from "@/lib/stats";
 
 export const metadata: Metadata = {
   title: "Dashboard Admin",
@@ -15,20 +16,9 @@ export const metadata: Metadata = {
 
 export const instant = false;
 
-function dayLabel(date: Date) {
-  return date.toLocaleDateString("id-ID", { weekday: "short" });
-}
-
-function startOfDay(date: Date) {
-  const d = new Date(date);
-  d.setHours(0, 0, 0, 0);
-  return d;
-}
-
 async function getDashboardData() {
   try {
-    const now = new Date();
-    const todayStart = startOfDay(now);
+    const todayStart = startOfDay(new Date());
     const sevenDaysAgo = new Date(todayStart);
     sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 6);
 
@@ -57,35 +47,14 @@ async function getDashboardData() {
         }),
       ]);
 
-    const clicksByDay = new Map<string, number>();
-    for (let i = 0; i < 7; i++) {
-      const d = new Date(sevenDaysAgo);
-      d.setDate(sevenDaysAgo.getDate() + i);
-      clicksByDay.set(d.toDateString(), 0);
-    }
-    for (const c of clicksLast7Days) {
-      const key = startOfDay(c.createdAt).toDateString();
-      clicksByDay.set(key, (clicksByDay.get(key) || 0) + 1);
-    }
-
-    const clicksChart = Array.from(clicksByDay.entries()).map(([key, klik]) => ({
-      day: dayLabel(new Date(key)),
-      klik,
-    }));
-
+    const clicksChart = buildClicksChart(clicksLast7Days);
     const topLinksChart = topLinks.map((l) => ({
+      id: l.id,
       name: l.youtubeId.slice(0, 8),
+      label: l.title || `Video ${l.youtubeId.slice(0, 6)}`,
       klik: l._count.clicks,
     }));
-
-    const deviceTotal = deviceGroups.reduce((a, g) => a + g._count._all, 0);
-    const deviceChart = ["mobile", "desktop", "tablet", "unknown"]
-      .map((name) => {
-        const found = deviceGroups.find((g) => (g.device || "unknown") === name);
-        const count = found?._count._all || 0;
-        return { name: name.charAt(0).toUpperCase() + name.slice(1), value: deviceTotal ? Math.round((count / deviceTotal) * 100) : 0 };
-      })
-      .filter((d) => d.value > 0);
+    const deviceChart = buildDeviceChart(deviceGroups);
 
     return {
       stats: {
@@ -98,7 +67,8 @@ async function getDashboardData() {
       topLinksChart,
       deviceChart,
       recentLinks: recentLinks.map((l) => ({
-        id: l.youtubeId,
+        id: l.id,
+        youtubeId: l.youtubeId,
         title: l.title || `Video ${l.youtubeId.slice(0, 6)}`,
         date: l.createdAt.toISOString().slice(0, 10),
         status: "Aktif",
@@ -226,9 +196,16 @@ export default async function AdminDashboardPage() {
                     </tr>
                   ) : (
                     data.recentLinks.map((item) => (
-                      <tr key={item.id} className="border-b border-white/5 last:border-0">
-                        <td className="px-4 py-3.5 text-zinc-200 sm:px-5">{item.title}</td>
-                        <td className="px-4 py-3.5 font-mono text-xs text-zinc-400 sm:px-5">{item.id}</td>
+                      <tr key={item.id} className="border-b border-white/5 last:border-0 hover:bg-white/3">
+                        <td className="px-4 py-3.5 sm:px-5">
+                          <Link
+                            href={`/admin/links/${item.id}`}
+                            className="font-medium text-blue-300 hover:text-blue-200 hover:underline"
+                          >
+                            {item.title}
+                          </Link>
+                        </td>
+                        <td className="px-4 py-3.5 font-mono text-xs text-zinc-400 sm:px-5">{item.youtubeId}</td>
                         <td className="px-4 py-3.5 text-zinc-300 sm:px-5">{item.clicks}</td>
                         <td className="px-4 py-3.5 text-zinc-400 sm:px-5">{item.date}</td>
                         <td className="px-4 py-3.5 sm:px-5">
