@@ -1,15 +1,7 @@
 "use server";
 
+import { getYouTubeId } from "@/lib/youtube";
 import { prisma } from "@/lib/prisma";
-
-function getYouTubeId(input: string) {
-  if (!input) return "";
-  const raw = input.trim();
-  const urlMatch = raw.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([A-Za-z0-9_-]{6,})/);
-  if (urlMatch) return urlMatch[1];
-  if (/^[A-Za-z0-9_-]{6,}$/.test(raw)) return raw;
-  return "";
-}
 
 export async function createSafelinkAction(input: string) {
   const youtubeId = getYouTubeId(input);
