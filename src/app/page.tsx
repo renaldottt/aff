@@ -11,18 +11,12 @@ export default function Home() {
         <p className="mt-2 text-sm leading-6 text-zinc-400">
           Safelink, pemutar video, dan panel admin.
         </p>
-        <div className="mt-6 space-y-3">
+        <div className="mt-6">
           <Link
             href="/generate"
             className="block rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white hover:bg-blue-500"
           >
             Generate Link
-          </Link>
-          <Link
-            href="/admin/login"
-            className="block rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm font-medium text-zinc-200 hover:bg-white/10"
-          >
-            Login Admin
           </Link>
         </div>
       </div>

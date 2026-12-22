@@ -82,10 +82,6 @@ export default function LoginForm() {
       >
         {loading ? "Masuk..." : "Masuk"}
       </button>
-
-      <p className="text-center text-xs text-zinc-500">
-        Demo frontend: <span className="text-zinc-300">admin / admin123</span>
-      </p>
     </form>
   );
 }
