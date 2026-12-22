@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import AdminShell from "@/components/admin/AdminShell";
+import ClicksChart from "@/components/admin/charts/ClicksChart";
+import DeviceChart from "@/components/admin/charts/DeviceChart";
+import TopLinksChart from "@/components/admin/charts/TopLinksChart";
 
 export const metadata: Metadata = {
   title: "Dashboard Admin",
@@ -46,6 +49,37 @@ export default function AdminDashboardPage() {
         </section>
 
         <section className="grid gap-6 xl:grid-cols-3">
+          <div className="rounded-2xl border border-white/10 bg-[#141821] p-4 sm:p-5 xl:col-span-2">
+            <div className="mb-4 flex items-start justify-between gap-4">
+              <div>
+                <h2 className="text-base font-semibold text-white">Klik 7 Hari Terakhir</h2>
+                <p className="mt-1 text-sm text-zinc-400">Tren klik safelink/video (data contoh).</p>
+              </div>
+              <span className="rounded-full bg-emerald-500/10 px-2.5 py-1 text-xs font-medium text-emerald-300">
+                +18%
+              </span>
+            </div>
+            <ClicksChart />
+          </div>
+
+          <div className="rounded-2xl border border-white/10 bg-[#141821] p-4 sm:p-5">
+            <div className="mb-2">
+              <h2 className="text-base font-semibold text-white">Perangkat Pengguna</h2>
+              <p className="mt-1 text-sm text-zinc-400">Komposisi device (data contoh).</p>
+            </div>
+            <DeviceChart />
+          </div>
+        </section>
+
+        <section className="grid gap-6 xl:grid-cols-3">
+          <div className="rounded-2xl border border-white/10 bg-[#141821] p-4 sm:p-5 xl:col-span-1">
+            <div className="mb-4">
+              <h2 className="text-base font-semibold text-white">Top Link/Video</h2>
+              <p className="mt-1 text-sm text-zinc-400">Berdasarkan jumlah klik.</p>
+            </div>
+            <TopLinksChart />
+          </div>
+
           <div className="rounded-2xl border border-white/10 bg-[#141821] xl:col-span-2">
             <div className="flex items-center justify-between gap-4 border-b border-white/10 px-4 py-4 sm:px-5">
               <div>
@@ -93,37 +127,33 @@ export default function AdminDashboardPage() {
               </table>
             </div>
           </div>
+        </section>
 
-          <div className="rounded-2xl border border-white/10 bg-[#141821] p-5">
-            <h2 className="text-base font-semibold text-white">Aksi Cepat</h2>
-            <p className="mt-1 text-sm text-zinc-400">Shortcut untuk tugas umum.</p>
-
-            <div className="mt-5 space-y-3">
+        <section className="rounded-2xl border border-white/10 bg-[#141821] p-5">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h2 className="text-base font-semibold text-white">Aksi Cepat</h2>
+              <p className="mt-1 text-sm text-zinc-400">Shortcut untuk tugas umum.</p>
+            </div>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               <Link
                 href="/generate"
-                className="block rounded-xl bg-blue-600 px-4 py-3 text-center text-sm font-semibold text-white hover:bg-blue-500"
+                className="rounded-xl bg-blue-600 px-4 py-3 text-center text-sm font-semibold text-white hover:bg-blue-500"
               >
                 Generate Safelink
               </Link>
               <Link
                 href="/safelink?id=9bZkp7q19f0"
-                className="block rounded-xl border border-white/10 bg-white/4 px-4 py-3 text-center text-sm font-medium text-zinc-200 hover:bg-white/7"
+                className="rounded-xl border border-white/10 bg-white/4 px-4 py-3 text-center text-sm font-medium text-zinc-200 hover:bg-white/7"
               >
-                Lihat Contoh Safelink
+                Contoh Safelink
               </Link>
               <Link
                 href="/watch?id=9bZkp7q19f0"
-                className="block rounded-xl border border-white/10 bg-white/4 px-4 py-3 text-center text-sm font-medium text-zinc-200 hover:bg-white/7"
+                className="rounded-xl border border-white/10 bg-white/4 px-4 py-3 text-center text-sm font-medium text-zinc-200 hover:bg-white/7"
               >
-                Lihat Contoh Video
+                Contoh Video
               </Link>
-            </div>
-
-            <div className="mt-6 rounded-xl border border-amber-500/15 bg-amber-500/5 p-4">
-              <p className="text-sm font-medium text-amber-200">Catatan</p>
-              <p className="mt-1 text-sm leading-6 text-amber-100/75">
-                Ini masih frontend/demo. Tahap berikutnya bisa ditambah auth backend, database, dan CRUD.
-              </p>
             </div>
           </div>
         </section>
