@@ -1,5 +1,3 @@
-import Link from "next/link";
-
 export default function Home() {
   return (
     <main className="flex min-h-screen items-center justify-center px-4 py-10">
@@ -11,14 +9,6 @@ export default function Home() {
         <p className="mt-2 text-sm leading-6 text-zinc-400">
           Safelink, pemutar video, dan panel admin.
         </p>
-        <div className="mt-6">
-          <Link
-            href="/admin/generate"
-            className="block rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white hover:bg-blue-500"
-          >
-            Generate Link
-          </Link>
-        </div>
       </div>
     </main>
   );
