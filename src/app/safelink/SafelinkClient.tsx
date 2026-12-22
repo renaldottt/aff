@@ -106,7 +106,7 @@ export default function SafelinkClient() {
     );
   }
 
-  const title = meta?.title || "Video pilihan untuk ditonton";
+  const title = meta?.title || "おすすめの動画";
   const author = meta?.author || "YouTube";
   const thumbnail = `https://i.ytimg.com/vi/${encodeURIComponent(targetId)}/hqdefault.jpg`;
 
@@ -141,53 +141,49 @@ export default function SafelinkClient() {
       </div>
 
       <article className="mx-auto w-full max-w-3xl px-4 pb-16 pt-6 sm:pt-8">
-        <p className="text-xs font-semibold tracking-widest text-blue-400 uppercase">Video</p>
+        <p className="text-xs font-semibold tracking-widest text-blue-400 uppercase">動画</p>
         <h1 className="mt-2 text-2xl leading-tight font-semibold tracking-tight text-white sm:text-3xl">
           {title}
         </h1>
         <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-zinc-400">
           <span>{author}</span>
           <span aria-hidden="true">•</span>
-          <span>Tonton setelah hitungan mundur selesai</span>
+          <span>カウントダウンが終わると視聴できます</span>
         </div>
 
         <div className="relative mt-6 aspect-video overflow-hidden rounded-2xl border border-white/10 bg-[#141821]">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={thumbnail} alt={title} className="absolute inset-0 h-full w-full object-cover" />
         </div>
-        <p className="mt-2 text-xs text-zinc-500">Thumbnail video dari YouTube.</p>
+        <p className="mt-2 text-xs text-zinc-500">YouTube のサムネイル画像です。</p>
 
         <div className="mt-6 space-y-4 text-[15px] leading-7 text-zinc-300">
           <p>
-            Video berjudul <span className="text-white">&ldquo;{title}&rdquo;</span> dari channel{" "}
-            <span className="text-white">{author}</span> ini bisa ditonton langsung dari halaman ini. Setelah
-            hitungan mundur di bagian atas selesai, tombol <span className="text-white">Lanjutkan</span> akan
-            aktif dan Anda diarahkan ke halaman pemutar video.
+            このページでは、チャンネル <span className="text-white">{author}</span> の動画{" "}
+            <span className="text-white">&ldquo;{title}&rdquo;</span>{" "}
+            をそのまま視聴できます。上部のカウントダウンが終わると{" "}
+            <span className="text-white">Lanjutkan</span>{" "}
+            ボタンが有効になり、動画プレーヤーのページへ移動します。
           </p>
           <p>
-            Video tetap diputar melalui pemutar resmi YouTube, jadi Anda menonton langsung dari sumbernya.
-            Halaman ini hanya menjadi perantara: menampilkan informasi video, menghitung mundur sebentar, lalu
-            meneruskan Anda ke pemutar.
+            動画は YouTube の公式プレーヤーで再生されるため、元の配信元から直接視聴できます。このページはあくまで案内役で、動画の情報を表示し、少し待ってからプレーヤーへ転送します。
           </p>
 
-          <h2 className="pt-2 text-lg font-semibold text-white">Kenapa ada hitungan mundur?</h2>
+          <h2 className="pt-2 text-lg font-semibold text-white">カウントダウンがある理由</h2>
           <p>
-            Hitungan mundur singkat membantu memastikan halaman dimuat sepenuhnya sebelum video dibuka.
-            Setiap kunjungan juga dicatat secara anonim (misalnya jenis perangkat) supaya pemilik tautan tahu
-            seberapa banyak video ini ditonton.
+            短いカウントダウンは、動画を開く前にページを完全に読み込むためのものです。また、各訪問は匿名で記録されるため（デバイスの種類など）、リンクの所有者はこの動画がどれくらい視聴されたかを把握できます。
           </p>
 
-          <h2 className="pt-2 text-lg font-semibold text-white">Tips menonton</h2>
+          <h2 className="pt-2 text-lg font-semibold text-white">視聴のヒント</h2>
           <ul className="list-disc space-y-1.5 pl-5">
-            <li>Pastikan koneksi internet stabil sebelum menekan Lanjutkan.</li>
-            <li>Tunggu angka hitungan mundur di atas mencapai nol.</li>
-            <li>Jika tombol tidak aktif, muat ulang halaman ini lalu coba lagi.</li>
-            <li>Gunakan mode layar penuh pada pemutar untuk pengalaman terbaik.</li>
+            <li>「Lanjutkan」を押す前に、インターネット接続が安定していることを確認してください。</li>
+            <li>上部のカウントダウンがゼロになるまでお待ちください。</li>
+            <li>ボタンが有効にならない場合は、ページを再読み込みしてもう一度お試しください。</li>
+            <li>最高の視聴体験には、プレーヤーの全画面モードを使ってください。</li>
           </ul>
 
           <p className="pt-2">
-            Selamat menonton. Jika video tidak tampil setelah diarahkan, buka kembali tautan ini dan tekan
-            Lanjutkan sekali lagi.
+            それではお楽しみください。移動後に動画が表示されない場合は、このリンクをもう一度開いて「Lanjutkan」を押してください。
           </p>
         </div>
       </article>
