@@ -8,7 +8,7 @@ import { logoutAction } from "@/app/admin/actions";
 const navItems = [
   { href: "/admin/dashboard", label: "Dashboard" },
   { href: "/admin/ads", label: "Iklan" },
-  { href: "/generate", label: "Generate Link" },
+  { href: "/admin/generate", label: "Generate Link" },
 ];
 
 export default function AdminShell({

@@ -13,7 +13,7 @@ export default function Home() {
         </p>
         <div className="mt-6">
           <Link
-            href="/generate"
+            href="/admin/generate"
             className="block rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white hover:bg-blue-500"
           >
             Generate Link

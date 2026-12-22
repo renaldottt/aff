@@ -169,7 +169,7 @@ export default async function AdminDashboardPage() {
                 <p className="mt-1 text-sm text-zinc-400">Daftar safelink/video terbaru.</p>
               </div>
               <Link
-                href="/generate"
+                href="/admin/generate"
                 className="hidden rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-blue-500 sm:inline-flex"
               >
                 Buat Link
@@ -230,7 +230,7 @@ export default async function AdminDashboardPage() {
             </div>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               <Link
-                href="/generate"
+                href="/admin/generate"
                 className="rounded-xl bg-blue-600 px-4 py-3 text-center text-sm font-semibold text-white hover:bg-blue-500"
               >
                 Generate Safelink
