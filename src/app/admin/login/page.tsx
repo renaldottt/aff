@@ -1,12 +1,19 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import LoginForm from "@/components/admin/LoginForm";
+import { getSession } from "@/lib/auth";
 
 export const metadata: Metadata = {
   title: "Login Admin",
   description: "Halaman login admin",
 };
 
-export default function AdminLoginPage() {
+export const instant = false;
+
+export default async function AdminLoginPage() {
+  const session = await getSession();
+  if (session) redirect("/admin/dashboard");
+
   return (
     <div className="flex min-h-screen items-center justify-center bg-[#0b0d12] px-4 py-10">
       <div className="w-full max-w-md">

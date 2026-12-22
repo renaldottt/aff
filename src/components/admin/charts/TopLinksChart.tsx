@@ -10,28 +10,23 @@ import {
   YAxis,
 } from "recharts";
 
-const data = [
-  { name: "Video 1", klik: 1240 },
-  { name: "Video 2", klik: 980 },
-  { name: "Video 3", klik: 760 },
-  { name: "Video 4", klik: 540 },
-  { name: "Video 5", klik: 320 },
-];
+type Item = { name: string; klik: number };
 
-export default function TopLinksChart() {
+export default function TopLinksChart({ data }: { data: Item[] }) {
+  const safeData = data.length ? data : [{ name: "Belum ada", klik: 0 }];
   return (
     <div className="h-72 w-full">
       <ResponsiveContainer width="100%" height="100%">
-        <BarChart data={data} layout="vertical" margin={{ top: 5, right: 16, left: 0, bottom: 0 }}>
+        <BarChart data={safeData} layout="vertical" margin={{ top: 5, right: 16, left: 0, bottom: 0 }}>
           <CartesianGrid stroke="#262b36" strokeDasharray="3 3" horizontal={false} />
-          <XAxis type="number" tick={{ fill: "#9aa3b2", fontSize: 12 }} axisLine={false} tickLine={false} />
+          <XAxis type="number" tick={{ fill: "#9aa3b2", fontSize: 12 }} axisLine={false} tickLine={false} allowDecimals={false} />
           <YAxis
             type="category"
             dataKey="name"
             tick={{ fill: "#d4d8e1", fontSize: 12 }}
             axisLine={false}
             tickLine={false}
-            width={60}
+            width={72}
           />
           <Tooltip
             contentStyle={{

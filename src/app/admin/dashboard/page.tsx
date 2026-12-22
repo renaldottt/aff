@@ -1,37 +1,152 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { connection } from "next/server";
 import AdminShell from "@/components/admin/AdminShell";
 import ClicksChart from "@/components/admin/charts/ClicksChart";
 import DeviceChart from "@/components/admin/charts/DeviceChart";
 import TopLinksChart from "@/components/admin/charts/TopLinksChart";
+import { getSession } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
 
 export const metadata: Metadata = {
   title: "Dashboard Admin",
   description: "Dashboard admin",
 };
 
-const stats = [
-  { label: "Total Video", value: "24", note: "+3 minggu ini" },
-  { label: "Total Safelink", value: "128", note: "+12 minggu ini" },
-  { label: "Klik Hari Ini", value: "1.284", note: "Perkiraan" },
-  { label: "Aktif", value: "98%", note: "Link berjalan" },
-];
+export const instant = false;
 
-const recentLinks = [
-  { id: "9bZkp7q19f0", title: "Video Musik", date: "2026-12-22", status: "Aktif" },
-  { id: "dQw4w9WgXcQ", title: "Contoh Video 1", date: "2026-12-21", status: "Aktif" },
-  { id: "jNQXAC9IVRw", title: "Contoh Video 2", date: "2026-12-20", status: "Aktif" },
-  { id: "3JZ_D3ELwOQ", title: "Contoh Video 4", date: "2026-12-19", status: "Draft" },
-];
+function dayLabel(date: Date) {
+  return date.toLocaleDateString("id-ID", { weekday: "short" });
+}
 
-export default function AdminDashboardPage() {
+function startOfDay(date: Date) {
+  const d = new Date(date);
+  d.setHours(0, 0, 0, 0);
+  return d;
+}
+
+async function getDashboardData() {
+  try {
+    const now = new Date();
+    const todayStart = startOfDay(now);
+    const sevenDaysAgo = new Date(todayStart);
+    sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 6);
+
+    const [totalLinks, totalClicks, clicksToday, recentLinks, topLinks, clicksLast7Days, deviceGroups] =
+      await Promise.all([
+        prisma.link.count(),
+        prisma.click.count(),
+        prisma.click.count({ where: { createdAt: { gte: todayStart } } }),
+        prisma.link.findMany({
+          orderBy: { createdAt: "desc" },
+          take: 8,
+          include: { _count: { select: { clicks: true } } },
+        }),
+        prisma.link.findMany({
+          take: 5,
+          include: { _count: { select: { clicks: true } } },
+          orderBy: { clicks: { _count: "desc" } },
+        }),
+        prisma.click.findMany({
+          where: { createdAt: { gte: sevenDaysAgo } },
+          select: { createdAt: true },
+        }),
+        prisma.click.groupBy({
+          by: ["device"],
+          _count: { _all: true },
+        }),
+      ]);
+
+    const clicksByDay = new Map<string, number>();
+    for (let i = 0; i < 7; i++) {
+      const d = new Date(sevenDaysAgo);
+      d.setDate(sevenDaysAgo.getDate() + i);
+      clicksByDay.set(d.toDateString(), 0);
+    }
+    for (const c of clicksLast7Days) {
+      const key = startOfDay(c.createdAt).toDateString();
+      clicksByDay.set(key, (clicksByDay.get(key) || 0) + 1);
+    }
+
+    const clicksChart = Array.from(clicksByDay.entries()).map(([key, klik]) => ({
+      day: dayLabel(new Date(key)),
+      klik,
+    }));
+
+    const topLinksChart = topLinks.map((l) => ({
+      name: l.youtubeId.slice(0, 8),
+      klik: l._count.clicks,
+    }));
+
+    const deviceTotal = deviceGroups.reduce((a, g) => a + g._count._all, 0);
+    const deviceChart = ["mobile", "desktop", "tablet", "unknown"]
+      .map((name) => {
+        const found = deviceGroups.find((g) => (g.device || "unknown") === name);
+        const count = found?._count._all || 0;
+        return { name: name.charAt(0).toUpperCase() + name.slice(1), value: deviceTotal ? Math.round((count / deviceTotal) * 100) : 0 };
+      })
+      .filter((d) => d.value > 0);
+
+    return {
+      stats: {
+        totalLinks,
+        totalClicks,
+        clicksToday,
+        activeRate: totalLinks > 0 ? "100%" : "0%",
+      },
+      clicksChart,
+      topLinksChart,
+      deviceChart,
+      recentLinks: recentLinks.map((l) => ({
+        id: l.youtubeId,
+        title: l.title || `Video ${l.youtubeId.slice(0, 6)}`,
+        date: l.createdAt.toISOString().slice(0, 10),
+        status: "Aktif",
+        clicks: l._count.clicks,
+      })),
+    };
+  } catch {
+    // DB belum siap / belum ada koneksi
+    return {
+      stats: { totalLinks: 0, totalClicks: 0, clicksToday: 0, activeRate: "0%" },
+      clicksChart: Array.from({ length: 7 }).map((_, i) => {
+        const d = new Date();
+        d.setDate(d.getDate() - (6 - i));
+        return { day: dayLabel(d), klik: 0 };
+      }),
+      topLinksChart: [],
+      deviceChart: [],
+      recentLinks: [],
+      dbError: true,
+    };
+  }
+}
+
+export default async function AdminDashboardPage() {
+  await connection();
+  const session = await getSession();
+  const data = await getDashboardData();
+
+  const stats = [
+    { label: "Total Video", value: String(data.stats.totalLinks), note: "Link tersimpan" },
+    { label: "Total Klik", value: String(data.stats.totalClicks), note: "Semua waktu" },
+    { label: "Klik Hari Ini", value: String(data.stats.clicksToday), note: "Hari ini" },
+    { label: "Aktif", value: data.stats.activeRate, note: "Link berjalan" },
+  ];
+
   return (
-    <AdminShell>
+    <AdminShell username={session?.username || "Admin"}>
       <div className="space-y-6">
         <div className="lg:hidden">
           <p className="text-sm text-zinc-400">Selamat datang kembali</p>
           <h1 className="mt-1 text-2xl font-semibold tracking-tight text-white">Dashboard</h1>
         </div>
+
+        {"dbError" in data && data.dbError ? (
+          <div className="rounded-2xl border border-amber-500/20 bg-amber-500/10 px-4 py-3 text-sm text-amber-100">
+            Database belum terhubung / belum dimigrasi. Jalankan migrasi Prisma dan pastikan `DATABASE_URL` benar.
+          </div>
+        ) : null}
 
         <section className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
           {stats.map((stat) => (
@@ -53,21 +168,18 @@ export default function AdminDashboardPage() {
             <div className="mb-4 flex items-start justify-between gap-4">
               <div>
                 <h2 className="text-base font-semibold text-white">Klik 7 Hari Terakhir</h2>
-                <p className="mt-1 text-sm text-zinc-400">Tren klik safelink/video (data contoh).</p>
+                <p className="mt-1 text-sm text-zinc-400">Tren klik safelink/video.</p>
               </div>
-              <span className="rounded-full bg-emerald-500/10 px-2.5 py-1 text-xs font-medium text-emerald-300">
-                +18%
-              </span>
             </div>
-            <ClicksChart />
+            <ClicksChart data={data.clicksChart} />
           </div>
 
           <div className="rounded-2xl border border-white/10 bg-[#141821] p-4 sm:p-5">
             <div className="mb-2">
               <h2 className="text-base font-semibold text-white">Perangkat Pengguna</h2>
-              <p className="mt-1 text-sm text-zinc-400">Komposisi device (data contoh).</p>
+              <p className="mt-1 text-sm text-zinc-400">Komposisi device.</p>
             </div>
-            <DeviceChart />
+            <DeviceChart data={data.deviceChart} />
           </div>
         </section>
 
@@ -77,14 +189,14 @@ export default function AdminDashboardPage() {
               <h2 className="text-base font-semibold text-white">Top Link/Video</h2>
               <p className="mt-1 text-sm text-zinc-400">Berdasarkan jumlah klik.</p>
             </div>
-            <TopLinksChart />
+            <TopLinksChart data={data.topLinksChart} />
           </div>
 
           <div className="rounded-2xl border border-white/10 bg-[#141821] xl:col-span-2">
             <div className="flex items-center justify-between gap-4 border-b border-white/10 px-4 py-4 sm:px-5">
               <div>
                 <h2 className="text-base font-semibold text-white">Link Terbaru</h2>
-                <p className="mt-1 text-sm text-zinc-400">Daftar safelink/video terbaru (data contoh).</p>
+                <p className="mt-1 text-sm text-zinc-400">Daftar safelink/video terbaru.</p>
               </div>
               <Link
                 href="/generate"
@@ -100,29 +212,33 @@ export default function AdminDashboardPage() {
                   <tr className="border-b border-white/10">
                     <th className="px-4 py-3 font-medium sm:px-5">Judul</th>
                     <th className="px-4 py-3 font-medium sm:px-5">ID</th>
+                    <th className="px-4 py-3 font-medium sm:px-5">Klik</th>
                     <th className="px-4 py-3 font-medium sm:px-5">Tanggal</th>
                     <th className="px-4 py-3 font-medium sm:px-5">Status</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {recentLinks.map((item) => (
-                    <tr key={item.id} className="border-b border-white/5 last:border-0">
-                      <td className="px-4 py-3.5 text-zinc-200 sm:px-5">{item.title}</td>
-                      <td className="px-4 py-3.5 font-mono text-xs text-zinc-400 sm:px-5">{item.id}</td>
-                      <td className="px-4 py-3.5 text-zinc-400 sm:px-5">{item.date}</td>
-                      <td className="px-4 py-3.5 sm:px-5">
-                        <span
-                          className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium ${
-                            item.status === "Aktif"
-                              ? "bg-emerald-500/10 text-emerald-300"
-                              : "bg-zinc-500/10 text-zinc-300"
-                          }`}
-                        >
-                          {item.status}
-                        </span>
+                  {data.recentLinks.length === 0 ? (
+                    <tr>
+                      <td colSpan={5} className="px-4 py-6 text-center text-zinc-500 sm:px-5">
+                        Belum ada link. Buat link dari halaman Generate.
                       </td>
                     </tr>
-                  ))}
+                  ) : (
+                    data.recentLinks.map((item) => (
+                      <tr key={item.id} className="border-b border-white/5 last:border-0">
+                        <td className="px-4 py-3.5 text-zinc-200 sm:px-5">{item.title}</td>
+                        <td className="px-4 py-3.5 font-mono text-xs text-zinc-400 sm:px-5">{item.id}</td>
+                        <td className="px-4 py-3.5 text-zinc-300 sm:px-5">{item.clicks}</td>
+                        <td className="px-4 py-3.5 text-zinc-400 sm:px-5">{item.date}</td>
+                        <td className="px-4 py-3.5 sm:px-5">
+                          <span className="inline-flex rounded-full bg-emerald-500/10 px-2.5 py-1 text-xs font-medium text-emerald-300">
+                            {item.status}
+                          </span>
+                        </td>
+                      </tr>
+                    ))
+                  )}
                 </tbody>
               </table>
             </div>

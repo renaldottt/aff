@@ -1,42 +1,29 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useActionState } from "react";
+import { useFormStatus } from "react-dom";
+import { loginAction, type LoginState } from "@/app/admin/login/actions";
+
+const initialState: LoginState = {};
+
+function SubmitButton() {
+  const { pending } = useFormStatus();
+  return (
+    <button
+      type="submit"
+      disabled={pending}
+      className="min-h-12 w-full rounded-xl bg-blue-600 px-4 py-3 text-base font-semibold text-white transition hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-60"
+    >
+      {pending ? "Masuk..." : "Masuk"}
+    </button>
+  );
+}
 
 export default function LoginForm() {
-  const router = useRouter();
-  const [username, setUsername] = useState("");
-  const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false);
-
-  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    setError("");
-
-    if (!username.trim() || !password.trim()) {
-      setError("Username dan password wajib diisi.");
-      return;
-    }
-
-    setLoading(true);
-
-    // Frontend-only demo auth. Ganti dengan auth backend nanti.
-    window.setTimeout(() => {
-      if (username === "admin" && password === "admin123") {
-        localStorage.setItem("admin_auth", "1");
-        localStorage.setItem("admin_user", username);
-        router.push("/admin/dashboard");
-        return;
-      }
-
-      setError("Username atau password salah.");
-      setLoading(false);
-    }, 500);
-  }
+  const [state, formAction] = useActionState(loginAction, initialState);
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4">
+    <form action={formAction} className="space-y-4">
       <div>
         <label htmlFor="username" className="mb-2 block text-sm font-medium text-zinc-200">
           Username
@@ -46,8 +33,7 @@ export default function LoginForm() {
           name="username"
           type="text"
           autoComplete="username"
-          value={username}
-          onChange={(e) => setUsername(e.target.value)}
+          required
           className="min-h-12 w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-base text-white outline-none placeholder:text-zinc-500 focus:border-blue-500 focus:ring-3 focus:ring-blue-500/20"
           placeholder="Masukkan username"
         />
@@ -62,26 +48,19 @@ export default function LoginForm() {
           name="password"
           type="password"
           autoComplete="current-password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
+          required
           className="min-h-12 w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-base text-white outline-none placeholder:text-zinc-500 focus:border-blue-500 focus:ring-3 focus:ring-blue-500/20"
           placeholder="Masukkan password"
         />
       </div>
 
-      {error ? (
+      {state.error ? (
         <p className="rounded-xl border border-red-500/20 bg-red-500/10 px-4 py-3 text-sm text-red-200">
-          {error}
+          {state.error}
         </p>
       ) : null}
 
-      <button
-        type="submit"
-        disabled={loading}
-        className="min-h-12 w-full rounded-xl bg-blue-600 px-4 py-3 text-base font-semibold text-white transition hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-60"
-      >
-        {loading ? "Masuk..." : "Masuk"}
-      </button>
+      <SubmitButton />
     </form>
   );
 }

@@ -10,17 +10,9 @@ import {
   YAxis,
 } from "recharts";
 
-const data = [
-  { day: "Sen", klik: 420 },
-  { day: "Sel", klik: 680 },
-  { day: "Rab", klik: 540 },
-  { day: "Kam", klik: 910 },
-  { day: "Jum", klik: 760 },
-  { day: "Sab", klik: 1280 },
-  { day: "Min", klik: 1120 },
-];
+type Point = { day: string; klik: number };
 
-export default function ClicksChart() {
+export default function ClicksChart({ data }: { data: Point[] }) {
   return (
     <div className="h-72 w-full">
       <ResponsiveContainer width="100%" height="100%">
@@ -33,7 +25,7 @@ export default function ClicksChart() {
           </defs>
           <CartesianGrid stroke="#262b36" strokeDasharray="3 3" vertical={false} />
           <XAxis dataKey="day" tick={{ fill: "#9aa3b2", fontSize: 12 }} axisLine={false} tickLine={false} />
-          <YAxis tick={{ fill: "#9aa3b2", fontSize: 12 }} axisLine={false} tickLine={false} />
+          <YAxis tick={{ fill: "#9aa3b2", fontSize: 12 }} axisLine={false} tickLine={false} allowDecimals={false} />
           <Tooltip
             contentStyle={{
               background: "#141821",

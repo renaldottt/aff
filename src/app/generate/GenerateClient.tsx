@@ -1,31 +1,33 @@
 "use client";
 
-import { useState } from "react";
-
-function getYouTubeId(input: string) {
-  if (!input) return "";
-  const raw = input.trim();
-  const urlMatch = raw.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([A-Za-z0-9_-]{6,})/);
-  if (urlMatch) return urlMatch[1];
-  if (/^[A-Za-z0-9_-]{6,}$/.test(raw)) return raw;
-  return "";
-}
+import { useState, useTransition } from "react";
+import { createSafelinkAction } from "./actions";
 
 export default function GenerateClient() {
   const [source, setSource] = useState("");
   const [result, setResult] = useState("");
   const [note, setNote] = useState("");
+  const [pending, startTransition] = useTransition();
 
   function generate() {
-    const id = getYouTubeId(source);
-    if (!id) {
+    const value = source.trim();
+    if (!value) {
       setResult("");
-      setNote("ID YouTube tidak valid.");
+      setNote("Masukkan URL atau ID YouTube.");
       return;
     }
-    const origin = window.location.origin;
-    setResult(`${origin}/safelink?id=${encodeURIComponent(id)}`);
-    setNote("Link berhasil dibuat.");
+
+    startTransition(async () => {
+      const res = await createSafelinkAction(value);
+      if ("error" in res) {
+        setResult("");
+        setNote(res.error ?? "Terjadi kesalahan.");
+        return;
+      }
+      const origin = window.location.origin;
+      setResult(`${origin}/safelink?id=${encodeURIComponent(res.youtubeId)}`);
+      setNote("Link berhasil dibuat.");
+    });
   }
 
   async function copy() {
@@ -80,8 +82,8 @@ export default function GenerateClient() {
           </div>
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <button type="button" onClick={generate} className="min-h-12 rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white hover:bg-blue-500">
-              Generate
+            <button type="button" onClick={generate} disabled={pending} className="min-h-12 rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white hover:bg-blue-500 disabled:opacity-60">
+              {pending ? "Menyimpan..." : "Generate"}
             </button>
             <button type="button" onClick={copy} className="min-h-12 rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm font-semibold text-zinc-200 hover:bg-white/10">
               Salin

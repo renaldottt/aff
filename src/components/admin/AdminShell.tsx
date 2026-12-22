@@ -1,45 +1,24 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
+import { useState } from "react";
+import { logoutAction } from "@/app/admin/actions";
 
 const navItems = [
   { href: "/admin/dashboard", label: "Dashboard" },
   { href: "/generate", label: "Generate Link" },
 ];
 
-export default function AdminShell({ children }: { children: React.ReactNode }) {
+export default function AdminShell({
+  children,
+  username = "Admin",
+}: {
+  children: React.ReactNode;
+  username?: string;
+}) {
   const pathname = usePathname();
-  const router = useRouter();
   const [open, setOpen] = useState(false);
-  const [ready, setReady] = useState(false);
-  const [user, setUser] = useState("Admin");
-
-  useEffect(() => {
-    const authed = localStorage.getItem("admin_auth");
-    const name = localStorage.getItem("admin_user");
-    if (!authed) {
-      router.replace("/admin/login");
-      return;
-    }
-    setUser(name || "Admin");
-    setReady(true);
-  }, [router]);
-
-  function logout() {
-    localStorage.removeItem("admin_auth");
-    localStorage.removeItem("admin_user");
-    router.push("/admin/login");
-  }
-
-  if (!ready) {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-[#0b0d12] text-sm text-zinc-400">
-        Memuat...
-      </div>
-    );
-  }
 
   return (
     <div className="min-h-screen bg-[#0b0d12] text-white">
@@ -75,13 +54,14 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
                   </Link>
                 );
               })}
-              <button
-                type="button"
-                onClick={logout}
-                className="mt-1 rounded-lg px-3 py-2.5 text-left text-sm text-zinc-300 hover:bg-white/5"
-              >
-                Keluar
-              </button>
+              <form action={logoutAction}>
+                <button
+                  type="submit"
+                  className="mt-1 w-full rounded-lg px-3 py-2.5 text-left text-sm text-zinc-300 hover:bg-white/5"
+                >
+                  Keluar
+                </button>
+              </form>
             </nav>
           </div>
         ) : null}
@@ -119,16 +99,17 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
           </nav>
           <div className="border-t border-white/10 p-4">
             <div className="mb-3 rounded-xl bg-white/4 px-3 py-3">
-              <p className="text-sm font-medium text-white">{user}</p>
+              <p className="text-sm font-medium text-white">{username}</p>
               <p className="text-xs text-zinc-500">Administrator</p>
             </div>
-            <button
-              type="button"
-              onClick={logout}
-              className="w-full rounded-xl border border-white/10 px-3 py-2.5 text-sm text-zinc-300 hover:bg-white/5"
-            >
-              Keluar
-            </button>
+            <form action={logoutAction}>
+              <button
+                type="submit"
+                className="w-full rounded-xl border border-white/10 px-3 py-2.5 text-sm text-zinc-300 hover:bg-white/5"
+              >
+                Keluar
+              </button>
+            </form>
           </div>
         </aside>
 
@@ -140,7 +121,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
                 <h1 className="text-2xl font-semibold tracking-tight text-white">Dashboard</h1>
               </div>
               <div className="rounded-xl border border-white/10 bg-white/4 px-4 py-2 text-sm text-zinc-300">
-                {user}
+                {username}
               </div>
             </div>
           </header>
