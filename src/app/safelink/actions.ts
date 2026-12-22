@@ -10,6 +10,26 @@ export type VideoMeta = {
   author: string;
 };
 
+export type PublicAd = {
+  id: string;
+  name: string | null;
+  type: string;
+  code: string;
+  position: string;
+};
+
+export async function getActiveAds(): Promise<PublicAd[]> {
+  try {
+    return await prisma.ad.findMany({
+      where: { isActive: true },
+      orderBy: { createdAt: "desc" },
+      select: { id: true, name: true, type: true, code: true, position: true },
+    });
+  } catch {
+    return [];
+  }
+}
+
 export async function getVideoMeta(youtubeIdInput: string): Promise<VideoMeta | null> {
   const youtubeId = getYouTubeId(youtubeIdInput);
   if (!youtubeId) return null;

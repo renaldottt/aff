@@ -9,6 +9,8 @@ Aplikasi Next.js (App Router, TypeScript, Tailwind) untuk pemutar video YouTube 
 - `/watch?id=ID_YOUTUBE` — pemutar video penuh (YouTube iframe)
 - `/admin/login` — login admin (berbasis env + session cookie)
 - `/admin/dashboard` — statistik & chart dari database
+- `/admin/links/[id]` — detail video + statistik per link
+- `/admin/ads` — kelola iklan (HTML/script atau link affiliate seperti Shopee) yang tampil di halaman safelink
 
 ## Stack
 - Next.js 16, React 19, TypeScript, Tailwind CSS

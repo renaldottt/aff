@@ -27,3 +27,16 @@ model Click {
   @@index([linkId])
   @@index([createdAt])
 }
+
+model Ad {
+  id        String   @id @default(cuid())
+  name      String?
+  type      String   @default("html") // html | affiliate
+  code      String // HTML snippet atau URL affiliate (Shopee, dll)
+  position  String   @default("safelink_top") // safelink_top | safelink_bottom
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([position, isActive])
+}

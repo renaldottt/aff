@@ -3,9 +3,45 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import { getYouTubeId } from "@/lib/youtube";
-import { getVideoMeta, trackAndGetWatchUrl, type VideoMeta } from "./actions";
+import {
+  getActiveAds,
+  getVideoMeta,
+  trackAndGetWatchUrl,
+  type PublicAd,
+  type VideoMeta,
+} from "./actions";
 
 const COUNTDOWN_SECONDS = 5;
+
+function AdSlot({ ads }: { ads: PublicAd[] }) {
+  if (ads.length === 0) return null;
+  return (
+    <div className="mx-auto w-full max-w-3xl space-y-3 px-4 pt-4">
+      {ads.map((ad) => (
+        <div key={ad.id} className="overflow-hidden rounded-2xl border border-white/10 bg-[#141821]">
+          <p className="border-b border-white/5 px-4 py-2 text-[10px] font-semibold tracking-widest text-zinc-500 uppercase">
+            Iklan
+          </p>
+          {ad.type === "affiliate" ? (
+            <a
+              href={ad.code}
+              target="_blank"
+              rel="noopener noreferrer nofollow sponsored"
+              className="block px-4 py-4 text-sm font-medium text-orange-300 hover:bg-white/5"
+            >
+              {ad.name || "Lihat penawaran"} →
+            </a>
+          ) : (
+            <div
+              className="px-4 py-4 text-sm text-zinc-300 [&_a]:text-blue-300 [&_a]:underline [&_img]:max-w-full"
+              dangerouslySetInnerHTML={{ __html: ad.code }}
+            />
+          )}
+        </div>
+      ))}
+    </div>
+  );
+}
 
 function decodeBase64Url(value: string) {
   try {
@@ -47,6 +83,7 @@ export default function SafelinkClient() {
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState("");
   const [meta, setMeta] = useState<VideoMeta | null>(null);
+  const [ads, setAds] = useState<PublicAd[]>([]);
 
   let targetId = getYouTubeId(searchParams.get("id") || searchParams.get("v"));
   if (!targetId && searchParams.get("to")) {
@@ -66,6 +103,18 @@ export default function SafelinkClient() {
       cancelled = true;
     };
   }, [targetId]);
+
+  useEffect(() => {
+    let cancelled = false;
+    getActiveAds()
+      .then((result) => {
+        if (!cancelled) setAds(result);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     if (!targetId) return;
@@ -140,6 +189,8 @@ export default function SafelinkClient() {
         </div>
       </div>
 
+      <AdSlot ads={ads.filter((ad) => ad.position === "safelink_top")} />
+
       <article className="mx-auto w-full max-w-3xl px-4 pb-16 pt-6 sm:pt-8">
         <p className="text-xs font-semibold tracking-widest text-blue-400 uppercase">動画</p>
         <h1 className="mt-2 text-2xl leading-tight font-semibold tracking-tight text-white sm:text-3xl">
@@ -187,6 +238,8 @@ export default function SafelinkClient() {
           </p>
         </div>
       </article>
+
+      <AdSlot ads={ads.filter((ad) => ad.position === "safelink_bottom")} />
     </main>
   );
 }
