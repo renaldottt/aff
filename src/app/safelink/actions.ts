@@ -5,6 +5,32 @@ import { detectDevice } from "@/lib/device";
 import { getYouTubeId } from "@/lib/youtube";
 import { prisma } from "@/lib/prisma";
 
+export type VideoMeta = {
+  title: string;
+  author: string;
+};
+
+export async function getVideoMeta(youtubeIdInput: string): Promise<VideoMeta | null> {
+  const youtubeId = getYouTubeId(youtubeIdInput);
+  if (!youtubeId) return null;
+
+  try {
+    const url = `https://www.youtube.com/oembed?url=${encodeURIComponent(
+      `https://www.youtube.com/watch?v=${youtubeId}`
+    )}&format=json`;
+    const res = await fetch(url, { cache: "no-store" });
+    if (!res.ok) return null;
+    const data = (await res.json()) as { title?: string; author_name?: string };
+    if (!data.title) return null;
+    return {
+      title: String(data.title),
+      author: String(data.author_name || "YouTube"),
+    };
+  } catch {
+    return null;
+  }
+}
+
 export async function trackAndGetWatchUrl(youtubeIdInput: string) {
   const youtubeId = getYouTubeId(youtubeIdInput);
   if (!youtubeId) return { error: "Link tidak valid." as const };
