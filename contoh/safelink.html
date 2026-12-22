@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#000000" />
+  <title></title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="watch-only">
+  <main class="watch-only-page">
+    <div class="safelink-card" id="safelinkCard">
+      <div class="safelink-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+          <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+        </svg>
+      </div>
+      <p class="safelink-label">Tunggu sebentar</p>
+      <div class="safelink-timer" id="timer">5</div>
+      <button class="safelink-btn" id="continueBtn" type="button" disabled>Lanjutkan</button>
+      <p class="safelink-note" id="safelinkNote"></p>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      function getYouTubeId(input) {
+        if (!input) return "";
+        const raw = String(input).trim();
+        const urlMatch = raw.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([A-Za-z0-9_-]{6,})/);
+        if (urlMatch) return urlMatch[1];
+        if (/^[A-Za-z0-9_-]{6,}$/.test(raw)) return raw;
+        return "";
+      }
+
+      function decodeBase64Url(value) {
+        try {
+          const normalized = value.replace(/-/g, '+').replace(/_/g, '/');
+          const padded = normalized + '='.repeat((4 - (normalized.length % 4)) % 4);
+          return decodeURIComponent(escape(atob(padded)));
+        } catch (e) {
+          try { return atob(value); } catch (e2) { return ""; }
+        }
+      }
+
+      const params = new URLSearchParams(window.location.search);
+      let targetId = getYouTubeId(params.get("id") || params.get("v") || "");
+
+      // Support encoded target: ?to=base64(watch.html?id=... or just id)
+      if (!targetId && params.get("to")) {
+        const decoded = decodeBase64Url(params.get("to"));
+        targetId = getYouTubeId(decoded) || getYouTubeId((decoded.match(/[?&](?:id|v)=([^&]+)/) || [])[1] || "");
+        // If decoded is a full local path, keep it
+        if (!targetId && decoded) {
+          const m = decoded.match(/[?&](?:id|v)=([^&]+)/);
+          if (m) targetId = getYouTubeId(m[1]);
+        }
+      }
+
+      const timerEl = document.getElementById("timer");
+      const btn = document.getElementById("continueBtn");
+      const note = document.getElementById("safelinkNote");
+
+      if (!targetId) {
+        if (timerEl) timerEl.textContent = "!";
+        if (btn) {
+          btn.disabled = true;
+          btn.textContent = "Link tidak valid";
+        }
+        if (note) note.textContent = "Parameter video tidak ditemukan.";
+        return;
+      }
+
+      const destination = "watch.html?id=" + encodeURIComponent(targetId);
+      let seconds = 5;
+
+      function go() {
+        window.location.href = destination;
+      }
+
+      function tick() {
+        if (timerEl) timerEl.textContent = String(seconds);
+        if (seconds <= 0) {
+          if (btn) {
+            btn.disabled = false;
+            btn.textContent = "Lanjutkan";
+          }
+          return;
+        }
+        seconds -= 1;
+        setTimeout(tick, 1000);
+      }
+
+      if (btn) {
+        btn.addEventListener("click", function () {
+          if (!btn.disabled) go();
+        });
+      }
+
+      // Start countdown
+      if (timerEl) timerEl.textContent = String(seconds);
+      seconds -= 1;
+      setTimeout(tick, 1000);
+    })();
+  </script>
+</body>
+</html>

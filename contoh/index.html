@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#000000" />
+  <title></title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="watch-only">
+  <main class="watch-only-page">
+    <div class="friendly-message friendly-message-page">
+      <div class="smile-scene" aria-hidden="true">
+        <div class="smile-person">
+          <svg class="smile-face" viewBox="0 0 120 120" width="140" height="140" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="60" cy="60" r="52" fill="#FFD66B"/>
+            <circle cx="43" cy="50" r="5" fill="#2F2A25" class="eye eye-left"/>
+            <circle cx="77" cy="50" r="5" fill="#2F2A25" class="eye eye-right"/>
+            <path d="M42 72 Q60 90 78 72" fill="none" stroke="#2F2A25" stroke-width="5" stroke-linecap="round" class="mouth"/>
+            <circle cx="34" cy="64" r="5" fill="#F2A7A0" opacity="0.7"/>
+            <circle cx="86" cy="64" r="5" fill="#F2A7A0" opacity="0.7"/>
+          </svg>
+          <div class="smile-shadow"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const id = params.get('id') || params.get('v');
+    if (id) {
+      window.location.replace('watch.html?id=' + encodeURIComponent(id));
+    }
+  </script>
+</body>
+</html>

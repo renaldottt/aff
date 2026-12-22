@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#000000" />
+  <title>Generate Link</title>
+  <link rel="stylesheet" href="../styles.css" />
+</head>
+<body class="watch-only">
+  <main class="watch-only-page">
+    <div class="safelink-card generator-card">
+      <div class="safelink-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 5v14"></path>
+          <path d="M5 12h14"></path>
+        </svg>
+      </div>
+      <p class="safelink-label">Generate Safelink</p>
+      <p class="generator-sub">Masukkan ID atau URL YouTube</p>
+
+      <label class="generator-label" for="sourceInput">Sumber video</label>
+      <input id="sourceInput" class="generator-input" type="text" placeholder="https://youtube.com/watch?v=..." autocomplete="off" />
+
+      <label class="generator-label" for="resultOutput">Hasil link</label>
+      <textarea id="resultOutput" class="generator-input generator-output" rows="3" readonly placeholder="Link akan muncul di sini"></textarea>
+
+      <div class="generator-actions">
+        <button id="generateBtn" class="safelink-btn" type="button">Generate</button>
+        <button id="copyBtn" class="safelink-btn generator-btn-secondary" type="button">Salin</button>
+      </div>
+
+      <p class="safelink-note" id="genNote"></p>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      function getYouTubeId(input) {
+        if (!input) return "";
+        const raw = String(input).trim();
+        const urlMatch = raw.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([A-Za-z0-9_-]{6,})/);
+        if (urlMatch) return urlMatch[1];
+        if (/^[A-Za-z0-9_-]{6,}$/.test(raw)) return raw;
+        return "";
+      }
+
+      function baseUrl() {
+        // Works on localhost or hosted domain; generate links relative to site root
+        const url = new URL(window.location.href);
+        // /generate/ -> site root
+        url.pathname = url.pathname.replace(/\/generate\/?(index\.html)?$/i, '/');
+        url.search = '';
+        url.hash = '';
+        return url;
+      }
+
+      const sourceInput = document.getElementById('sourceInput');
+      const resultOutput = document.getElementById('resultOutput');
+      const generateBtn = document.getElementById('generateBtn');
+      const copyBtn = document.getElementById('copyBtn');
+      const genNote = document.getElementById('genNote');
+
+      function setNote(msg) {
+        if (genNote) genNote.textContent = msg || '';
+      }
+
+      function generate() {
+        const id = getYouTubeId(sourceInput.value);
+        if (!id) {
+          resultOutput.value = '';
+          setNote('ID YouTube tidak valid.');
+          return;
+        }
+        const root = baseUrl();
+        const safelink = root.origin + root.pathname.replace(/\/$/, '') + '/safelink.html?id=' + encodeURIComponent(id);
+        resultOutput.value = safelink;
+        setNote('Link berhasil dibuat.');
+      }
+
+      async function copy() {
+        const value = resultOutput.value.trim();
+        if (!value) {
+          setNote('Belum ada link untuk disalin.');
+          return;
+        }
+        try {
+          await navigator.clipboard.writeText(value);
+          setNote('Link disalin.');
+        } catch (e) {
+          resultOutput.focus();
+          resultOutput.select();
+          document.execCommand('copy');
+          setNote('Link disalin.');
+        }
+      }
+
+      generateBtn.addEventListener('click', generate);
+      copyBtn.addEventListener('click', copy);
+      sourceInput.addEventListener('input', function () { setNote(''); });
+      sourceInput.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') { e.preventDefault(); generate(); }
+      });
+    })();
+  </script>
+</body>
+</html>
