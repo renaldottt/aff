@@ -17,6 +17,7 @@ export type PublicAd = {
   type: string;
   code: string;
   position: string;
+  idleSeconds?: number;
 };
 
 export async function getActiveAds(): Promise<PublicAd[]> {
@@ -30,8 +31,9 @@ export async function getActiveAds(): Promise<PublicAd[]> {
     return ads
       .map((ad) => {
         if (ad.position !== "safelink_idle_redirect") return ad;
-        const activeUrl = pickActiveIdleUrl(parseIdleRedirectConfig(ad.code));
-        return activeUrl ? { ...ad, code: activeUrl } : null;
+        const config = parseIdleRedirectConfig(ad.code);
+        const activeUrl = pickActiveIdleUrl(config);
+        return activeUrl ? { ...ad, code: activeUrl, idleSeconds: config.idleSeconds } : null;
       })
       .filter((ad): ad is PublicAd => ad !== null);
   } catch {

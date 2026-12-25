@@ -12,7 +12,7 @@ import {
 } from "./actions";
 
 const COUNTDOWN_SECONDS = 5;
-const IDLE_MS = 15000;
+const DEFAULT_IDLE_SECONDS = 15;
 const MAX_IDLE_HITS = 5;
 const IDLE_HITS_KEY = "safelink_idle_hits";
 
@@ -126,7 +126,9 @@ export default function SafelinkClient() {
     return () => window.clearTimeout(t);
   }, [seconds, targetId]);
 
-  const idleAdUrl = ads.find((ad) => ad.position === "safelink_idle_redirect")?.code;
+  const idleAd = ads.find((ad) => ad.position === "safelink_idle_redirect");
+  const idleAdUrl = idleAd?.code;
+  const idleMs = (idleAd?.idleSeconds ?? DEFAULT_IDLE_SECONDS) * 1000;
 
   useEffect(() => {
     if (!targetId || !idleAdUrl) return;
@@ -148,7 +150,7 @@ export default function SafelinkClient() {
       if (now - lastReset < 500) return;
       lastReset = now;
       window.clearTimeout(idleTimer);
-      idleTimer = window.setTimeout(armIfAllowed, IDLE_MS);
+      idleTimer = window.setTimeout(armIfAllowed, idleMs);
     }
 
     function handleClick() {
@@ -170,7 +172,7 @@ export default function SafelinkClient() {
       activityEvents.forEach((event) => document.removeEventListener(event, resetIdleTimer));
       document.removeEventListener("click", handleClick, true);
     };
-  }, [targetId, idleAdUrl]);
+  }, [targetId, idleAdUrl, idleMs]);
 
   const canContinue = Boolean(targetId) && seconds <= 0 && !pending;
   const progress = targetId

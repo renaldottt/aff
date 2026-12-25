@@ -54,6 +54,7 @@ export async function toggleAdAction(formData: FormData) {
 export async function saveIdleRedirectAction(_prevState: AdFormState, formData: FormData): Promise<AdFormState> {
   const urls = parseUrlLines(String(formData.get("urls") || ""));
   const rotateMinutes = Math.max(1, Number(formData.get("rotateMinutes")) || 60);
+  const idleSeconds = Math.max(1, Number(formData.get("idleSeconds")) || 15);
 
   if (urls.length === 0) return { error: "Minimal 1 link Shopee wajib diisi." };
 
@@ -64,7 +65,7 @@ export async function saveIdleRedirectAction(_prevState: AdFormState, formData: 
     };
   }
 
-  const code = stringifyIdleRedirectConfig({ urls, rotateMinutes });
+  const code = stringifyIdleRedirectConfig({ urls, rotateMinutes, idleSeconds });
 
   try {
     const existing = await prisma.ad.findFirst({ where: { position: IDLE_REDIRECT_POSITION } });

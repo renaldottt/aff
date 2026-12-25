@@ -18,9 +18,11 @@ function SubmitButton() {
 export default function IdleRedirectForm({
   defaultUrls,
   defaultRotateMinutes,
+  defaultIdleSeconds,
 }: {
   defaultUrls: string;
   defaultRotateMinutes: number;
+  defaultIdleSeconds: number;
 }) {
   const [state, formAction] = useActionState(saveIdleRedirectAction, initialState);
 
@@ -43,18 +45,34 @@ export default function IdleRedirectForm({
         </p>
       </div>
 
-      <div className="max-w-[220px]">
-        <label htmlFor="idle-rotate" className="neo-label">
-          Rotasi tiap (menit)
-        </label>
-        <input
-          id="idle-rotate"
-          name="rotateMinutes"
-          type="number"
-          min={1}
-          defaultValue={defaultRotateMinutes}
-          className="neo-input"
-        />
+      <div className="flex flex-wrap gap-4">
+        <div className="max-w-[220px]">
+          <label htmlFor="idle-rotate" className="neo-label">
+            Rotasi tiap (menit)
+          </label>
+          <input
+            id="idle-rotate"
+            name="rotateMinutes"
+            type="number"
+            min={1}
+            defaultValue={defaultRotateMinutes}
+            className="neo-input"
+          />
+        </div>
+
+        <div className="max-w-[220px]">
+          <label htmlFor="idle-seconds" className="neo-label">
+            Trigger setelah diam (detik)
+          </label>
+          <input
+            id="idle-seconds"
+            name="idleSeconds"
+            type="number"
+            min={1}
+            defaultValue={defaultIdleSeconds}
+            className="neo-input"
+          />
+        </div>
       </div>
 
       {state.error ? (

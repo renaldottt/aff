@@ -1,23 +1,27 @@
 export type IdleRedirectConfig = {
   urls: string[];
   rotateMinutes: number;
+  idleSeconds: number;
 };
 
 const DEFAULT_ROTATE_MINUTES = 60;
+const DEFAULT_IDLE_SECONDS = 15;
 
 export function parseIdleRedirectConfig(raw: string | null | undefined): IdleRedirectConfig {
-  if (!raw) return { urls: [], rotateMinutes: DEFAULT_ROTATE_MINUTES };
+  if (!raw) return { urls: [], rotateMinutes: DEFAULT_ROTATE_MINUTES, idleSeconds: DEFAULT_IDLE_SECONDS };
 
   try {
-    const parsed = JSON.parse(raw) as { urls?: unknown; rotateMinutes?: unknown };
+    const parsed = JSON.parse(raw) as { urls?: unknown; rotateMinutes?: unknown; idleSeconds?: unknown };
     if (Array.isArray(parsed?.urls)) {
       const urls = parsed.urls.filter(
         (u): u is string => typeof u === "string" && u.trim().length > 0
       );
       const rotateMinutes = Number(parsed.rotateMinutes);
+      const idleSeconds = Number(parsed.idleSeconds);
       return {
         urls,
         rotateMinutes: Number.isFinite(rotateMinutes) && rotateMinutes > 0 ? rotateMinutes : DEFAULT_ROTATE_MINUTES,
+        idleSeconds: Number.isFinite(idleSeconds) && idleSeconds > 0 ? idleSeconds : DEFAULT_IDLE_SECONDS,
       };
     }
   } catch {
@@ -25,7 +29,9 @@ export function parseIdleRedirectConfig(raw: string | null | undefined): IdleRed
   }
 
   const trimmed = raw.trim();
-  return trimmed ? { urls: [trimmed], rotateMinutes: DEFAULT_ROTATE_MINUTES } : { urls: [], rotateMinutes: DEFAULT_ROTATE_MINUTES };
+  return trimmed
+    ? { urls: [trimmed], rotateMinutes: DEFAULT_ROTATE_MINUTES, idleSeconds: DEFAULT_IDLE_SECONDS }
+    : { urls: [], rotateMinutes: DEFAULT_ROTATE_MINUTES, idleSeconds: DEFAULT_IDLE_SECONDS };
 }
 
 export function stringifyIdleRedirectConfig(config: IdleRedirectConfig): string {

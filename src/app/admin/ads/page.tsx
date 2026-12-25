@@ -66,10 +66,10 @@ export default async function AdminAdsPage() {
             </span>
           </div>
           <p className="mt-2 text-sm font-medium text-black/70">
-            Saat pengunjung diam 15 detik di halaman Safelink, klik berikutnya otomatis membuka tab baru ke link yang
-            sedang aktif — maksimal 5x per sesi browser. Tidak tampil sebagai banner, jadi dipisah dari daftar iklan
-            biasa. Bisa isi banyak link, otomatis gilir sesuai interval rotasi di bawah (dihitung dari waktu server,
-            tidak butuh cron).
+            Saat pengunjung diam di halaman Safelink selama durasi yang diatur di bawah, klik berikutnya otomatis
+            membuka tab baru ke link yang sedang aktif — maksimal 5x per sesi browser. Tidak tampil sebagai banner,
+            jadi dipisah dari daftar iklan biasa. Bisa isi banyak link, otomatis gilir sesuai interval rotasi
+            (dihitung dari waktu server, tidak butuh cron).
           </p>
 
           {idleConfig.urls.length > 0 ? (
@@ -82,6 +82,7 @@ export default async function AdminAdsPage() {
             <IdleRedirectForm
               defaultUrls={idleConfig.urls.join("\n")}
               defaultRotateMinutes={idleConfig.rotateMinutes}
+              defaultIdleSeconds={idleConfig.idleSeconds}
             />
           </div>
 
