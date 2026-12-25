@@ -6,7 +6,7 @@ import IdleRedirectForm from "@/components/admin/IdleRedirectForm";
 import { getSession } from "@/lib/auth";
 import { activeIdleUrlIndex, msUntilNextRotation, parseIdleRedirectConfig } from "@/lib/idleRedirect";
 import { prisma } from "@/lib/prisma";
-import { deleteAdAction, toggleAdAction, toggleIdleRedirectAction } from "./actions";
+import { deleteAdAction, toggleAdAction } from "./actions";
 
 const IDLE_REDIRECT_POSITION = "safelink_idle_redirect";
 
@@ -83,22 +83,10 @@ export default async function AdminAdsPage() {
               defaultUrls={idleConfig.urls.join("\n")}
               defaultRotateMinutes={idleConfig.rotateMinutes}
               defaultIdleSeconds={idleConfig.idleSeconds}
+              isActive={Boolean(idleRedirectAd?.isActive)}
+              exists={Boolean(idleRedirectAd)}
             />
           </div>
-
-          <form action={toggleIdleRedirectAction} className="mt-3">
-            <input type="hidden" name="isActive" value={idleRedirectAd?.isActive ? "false" : "true"} />
-            <button
-              type="submit"
-              disabled={!idleRedirectAd}
-              className={`neo-btn w-full sm:w-auto ${idleRedirectAd?.isActive ? "bg-red-400" : "bg-lime-300"}`}
-            >
-              {idleRedirectAd?.isActive ? "Matikan Idle Redirect" : "Aktifkan Idle Redirect"}
-            </button>
-          </form>
-          {!idleRedirectAd ? (
-            <p className="mt-2 text-xs font-bold text-black/50">Simpan link dulu sebelum bisa diaktifkan.</p>
-          ) : null}
         </section>
 
         <section className="neo-card p-4 sm:p-5">
