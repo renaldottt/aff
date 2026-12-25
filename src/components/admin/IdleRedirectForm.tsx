@@ -38,6 +38,9 @@ export default function IdleRedirectForm({
           placeholder={"https://s.shopee.co.id/link-a\nhttps://s.shopee.co.id/link-b\nhttps://s.shopee.co.id/link-c"}
           className="neo-input font-mono text-sm"
         />
+        <p className="mt-1.5 text-xs font-medium text-black/50">
+          Hanya domain shopee.co.id atau shp.ee yang diterima. Link lain akan ditolak.
+        </p>
       </div>
 
       <div className="max-w-[220px]">

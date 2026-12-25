@@ -39,6 +39,18 @@ export function parseUrlLines(raw: string): string[] {
     .filter(Boolean);
 }
 
+const SHOPEE_HOSTS = [/^shopee\.co\.id$/i, /\.shopee\.co\.id$/i, /^shp\.ee$/i, /\.shp\.ee$/i];
+
+export function isValidShopeeUrl(raw: string): boolean {
+  try {
+    const url = new URL(raw);
+    if (url.protocol !== "https:") return false;
+    return SHOPEE_HOSTS.some((pattern) => pattern.test(url.hostname));
+  } catch {
+    return false;
+  }
+}
+
 export function activeIdleUrlIndex(config: IdleRedirectConfig, now: number = Date.now()): number {
   if (config.urls.length === 0) return -1;
   const intervalMs = config.rotateMinutes * 60 * 1000;

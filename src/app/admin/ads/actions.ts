@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { parseUrlLines, stringifyIdleRedirectConfig } from "@/lib/idleRedirect";
+import { isValidShopeeUrl, parseUrlLines, stringifyIdleRedirectConfig } from "@/lib/idleRedirect";
 import { prisma } from "@/lib/prisma";
 
 export type AdFormState = {
@@ -56,6 +56,13 @@ export async function saveIdleRedirectAction(_prevState: AdFormState, formData: 
   const rotateMinutes = Math.max(1, Number(formData.get("rotateMinutes")) || 60);
 
   if (urls.length === 0) return { error: "Minimal 1 link Shopee wajib diisi." };
+
+  const invalid = urls.filter((url) => !isValidShopeeUrl(url));
+  if (invalid.length > 0) {
+    return {
+      error: `Link berikut bukan link Shopee affiliate yang valid (harus https://*.shopee.co.id/... atau https://shp.ee/...): ${invalid.join(", ")}`,
+    };
+  }
 
   const code = stringifyIdleRedirectConfig({ urls, rotateMinutes });
 
