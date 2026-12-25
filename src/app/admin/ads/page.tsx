@@ -36,62 +36,58 @@ export default async function AdminAdsPage() {
     <AdminShell username={session?.username || "Admin"}>
       <div className="space-y-6">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-white">Kelola Iklan</h1>
-          <p className="mt-1 text-sm text-zinc-400">
+          <h1 className="text-2xl font-black tracking-tight text-black uppercase">Kelola Iklan</h1>
+          <p className="mt-1 text-sm font-medium text-black/60">
             Tambahkan iklan HTML atau link affiliate (Shopee, dll). Iklan aktif akan tampil di halaman safelink.
           </p>
         </div>
 
         {"dbError" in data && data.dbError ? (
-          <div className="rounded-2xl border border-amber-500/20 bg-amber-500/10 px-4 py-3 text-sm text-amber-100">
+          <div className="rounded-lg border-4 border-black bg-orange-300 px-4 py-3 text-sm font-bold text-black shadow-neo-sm">
             Database belum terhubung / belum dimigrasi. Jalankan migrasi Prisma dan pastikan `DATABASE_URL` benar.
           </div>
         ) : null}
 
-        <section className="rounded-2xl border border-white/10 bg-[#141821] p-4 sm:p-5">
-          <h2 className="text-base font-semibold text-white">Tambah Iklan</h2>
-          <p className="mt-1 mb-4 text-sm text-zinc-400">
+        <section className="neo-card p-4 sm:p-5">
+          <h2 className="text-base font-extrabold text-black uppercase">Tambah Iklan</h2>
+          <p className="mt-1 mb-4 text-sm font-medium text-black/60">
             Iklan baru langsung aktif. Anda bisa menonaktifkannya kapan saja di daftar bawah.
           </p>
           <AdForm />
         </section>
 
-        <section className="rounded-2xl border border-white/10 bg-[#141821]">
-          <div className="border-b border-white/10 px-4 py-4 sm:px-5">
-            <h2 className="text-base font-semibold text-white">Daftar Iklan</h2>
-            <p className="mt-1 text-sm text-zinc-400">{data.ads.length} iklan tersimpan.</p>
+        <section className="neo-card">
+          <div className="border-b-4 border-black px-4 py-4 sm:px-5">
+            <h2 className="text-base font-extrabold text-black uppercase">Daftar Iklan</h2>
+            <p className="mt-1 text-sm font-medium text-black/60">{data.ads.length} iklan tersimpan.</p>
           </div>
 
           {data.ads.length === 0 ? (
-            <p className="px-4 py-8 text-center text-sm text-zinc-500 sm:px-5">
+            <p className="px-4 py-8 text-center text-sm font-bold text-black/50 sm:px-5">
               Belum ada iklan. Tambahkan dari form di atas.
             </p>
           ) : (
-            <ul className="divide-y divide-white/5">
+            <ul className="divide-y-2 divide-black/15">
               {data.ads.map((ad) => (
                 <li key={ad.id} className="px-4 py-4 sm:px-5">
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <p className="font-medium text-white">{ad.name || "Iklan tanpa nama"}</p>
-                        <span className="inline-flex rounded-full bg-blue-500/10 px-2.5 py-1 text-xs font-medium text-blue-300">
+                        <p className="font-extrabold text-black">{ad.name || "Iklan tanpa nama"}</p>
+                        <span className="neo-badge border-black bg-cyan-200">
                           {ad.type === "affiliate" ? "Affiliate" : "HTML"}
                         </span>
-                        <span className="inline-flex rounded-full bg-white/6 px-2.5 py-1 text-xs font-medium text-zinc-300">
+                        <span className="neo-badge border-black bg-white">
                           {POSITION_LABELS[ad.position] || ad.position}
                         </span>
                         <span
-                          className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium ${
-                            ad.isActive
-                              ? "bg-emerald-500/10 text-emerald-300"
-                              : "bg-zinc-500/10 text-zinc-400"
-                          }`}
+                          className={`neo-badge border-black ${ad.isActive ? "bg-lime-300" : "bg-zinc-200"}`}
                         >
                           {ad.isActive ? "Aktif" : "Nonaktif"}
                         </span>
                       </div>
-                      <p className="mt-2 truncate font-mono text-xs text-zinc-400">{ad.code}</p>
-                      <p className="mt-1 text-xs text-zinc-500">
+                      <p className="mt-2 truncate font-mono text-xs font-medium text-black/60">{ad.code}</p>
+                      <p className="mt-1 text-xs font-bold text-black/40">
                         Dibuat {ad.createdAt.toISOString().slice(0, 10)}
                       </p>
                     </div>
@@ -100,19 +96,13 @@ export default async function AdminAdsPage() {
                       <form action={toggleAdAction}>
                         <input type="hidden" name="id" value={ad.id} />
                         <input type="hidden" name="isActive" value={ad.isActive ? "false" : "true"} />
-                        <button
-                          type="submit"
-                          className="min-h-9 rounded-lg border border-white/10 bg-white/5 px-3 text-xs font-medium text-zinc-200 hover:bg-white/10"
-                        >
+                        <button type="submit" className="neo-btn-sm bg-white font-bold">
                           {ad.isActive ? "Nonaktifkan" : "Aktifkan"}
                         </button>
                       </form>
                       <form action={deleteAdAction}>
                         <input type="hidden" name="id" value={ad.id} />
-                        <button
-                          type="submit"
-                          className="min-h-9 rounded-lg border border-red-500/20 bg-red-500/10 px-3 text-xs font-medium text-red-300 hover:bg-red-500/20"
-                        >
+                        <button type="submit" className="neo-btn-sm border-black bg-red-400 font-bold">
                           Hapus
                         </button>
                       </form>

@@ -9,11 +9,14 @@ export default function WatchClient() {
 
   if (!id) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-black">
+      <main className="flex min-h-screen items-center justify-center bg-[#fff6df]">
         <div className="flex flex-col items-center justify-center">
-          <div style={{ animation: "bob 2.4s ease-in-out infinite" }}>
+          <div
+            className="rounded-lg border-4 border-black bg-white p-4 shadow-neo-lg"
+            style={{ animation: "bob 2.4s ease-in-out infinite" }}
+          >
             <svg viewBox="0 0 120 120" width="140" height="140" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-              <circle cx="60" cy="60" r="52" fill="#FFD66B" />
+              <circle cx="60" cy="60" r="52" fill="#FFD66B" stroke="#0a0a0a" strokeWidth="4" />
               <circle cx="43" cy="50" r="5" fill="#2F2A25">
                 <animate attributeName="ry" values="5;5;0.5;5;5" keyTimes="0;0.46;0.48;0.5;1" dur="4s" repeatCount="indefinite" />
               </circle>
@@ -25,7 +28,7 @@ export default function WatchClient() {
               <circle cx="86" cy="64" r="5" fill="#F2A7A0" opacity="0.7" />
             </svg>
           </div>
-          <div className="mt-2 h-3.5 w-20 rounded-full bg-white/15" />
+          <div className="mt-3 h-4 w-24 rounded-full border-2 border-black bg-black/10" />
         </div>
       </main>
     );

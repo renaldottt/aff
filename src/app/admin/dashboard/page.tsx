@@ -92,6 +92,8 @@ async function getDashboardData() {
   }
 }
 
+const STAT_COLORS = ["bg-yellow-200", "bg-cyan-200", "bg-pink-200", "bg-lime-200"];
+
 export default async function AdminDashboardPage() {
   await connection();
   const session = await getSession();
@@ -108,108 +110,105 @@ export default async function AdminDashboardPage() {
     <AdminShell username={session?.username || "Admin"}>
       <div className="space-y-6">
         <div className="lg:hidden">
-          <p className="text-sm text-zinc-400">Selamat datang kembali</p>
-          <h1 className="mt-1 text-2xl font-semibold tracking-tight text-white">Dashboard</h1>
+          <p className="text-sm font-bold text-black/60">Selamat datang kembali</p>
+          <h1 className="mt-1 text-2xl font-black tracking-tight text-black uppercase">Dashboard</h1>
         </div>
 
         {"dbError" in data && data.dbError ? (
-          <div className="rounded-2xl border border-amber-500/20 bg-amber-500/10 px-4 py-3 text-sm text-amber-100">
+          <div className="rounded-lg border-4 border-black bg-orange-300 px-4 py-3 text-sm font-bold text-black shadow-neo-sm">
             Database belum terhubung / belum dimigrasi. Jalankan migrasi Prisma dan pastikan `DATABASE_URL` benar.
           </div>
         ) : null}
 
-        <section className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
-          {stats.map((stat) => (
+        <section className="grid grid-cols-2 gap-4 xl:grid-cols-4">
+          {stats.map((stat, i) => (
             <div
               key={stat.label}
-              className="rounded-2xl border border-white/10 bg-[#141821] p-4 sm:p-5"
+              className={`rounded-lg border-4 border-black p-4 shadow-neo sm:p-5 ${STAT_COLORS[i % STAT_COLORS.length]}`}
             >
-              <p className="text-sm text-zinc-400">{stat.label}</p>
-              <p className="mt-2 text-2xl font-semibold tracking-tight text-white sm:text-3xl">
+              <p className="text-sm font-bold text-black/70">{stat.label}</p>
+              <p className="mt-2 text-2xl font-black tracking-tight text-black sm:text-3xl">
                 {stat.value}
               </p>
-              <p className="mt-2 text-xs text-zinc-500">{stat.note}</p>
+              <p className="mt-2 text-xs font-bold text-black/60">{stat.note}</p>
             </div>
           ))}
         </section>
 
         <section className="grid gap-6 xl:grid-cols-3">
-          <div className="rounded-2xl border border-white/10 bg-[#141821] p-4 sm:p-5 xl:col-span-2">
+          <div className="neo-card p-4 sm:p-5 xl:col-span-2">
             <div className="mb-4 flex items-start justify-between gap-4">
               <div>
-                <h2 className="text-base font-semibold text-white">Klik 7 Hari Terakhir</h2>
-                <p className="mt-1 text-sm text-zinc-400">Tren klik safelink/video.</p>
+                <h2 className="text-base font-extrabold text-black uppercase">Klik 7 Hari Terakhir</h2>
+                <p className="mt-1 text-sm font-medium text-black/60">Tren klik safelink/video.</p>
               </div>
             </div>
             <ClicksChart data={data.clicksChart} />
           </div>
 
-          <div className="rounded-2xl border border-white/10 bg-[#141821] p-4 sm:p-5">
+          <div className="neo-card p-4 sm:p-5">
             <div className="mb-2">
-              <h2 className="text-base font-semibold text-white">Perangkat Pengguna</h2>
-              <p className="mt-1 text-sm text-zinc-400">Komposisi device.</p>
+              <h2 className="text-base font-extrabold text-black uppercase">Perangkat Pengguna</h2>
+              <p className="mt-1 text-sm font-medium text-black/60">Komposisi device.</p>
             </div>
             <DeviceChart data={data.deviceChart} />
           </div>
         </section>
 
         <section className="grid gap-6 xl:grid-cols-3">
-          <div className="rounded-2xl border border-white/10 bg-[#141821] p-4 sm:p-5 xl:col-span-1">
+          <div className="neo-card p-4 sm:p-5 xl:col-span-1">
             <div className="mb-4">
-              <h2 className="text-base font-semibold text-white">Top Link/Video</h2>
-              <p className="mt-1 text-sm text-zinc-400">Berdasarkan jumlah klik.</p>
+              <h2 className="text-base font-extrabold text-black uppercase">Top Link/Video</h2>
+              <p className="mt-1 text-sm font-medium text-black/60">Berdasarkan jumlah klik.</p>
             </div>
             <TopLinksChart data={data.topLinksChart} />
           </div>
 
-          <div className="rounded-2xl border border-white/10 bg-[#141821] xl:col-span-2">
-            <div className="flex items-center justify-between gap-4 border-b border-white/10 px-4 py-4 sm:px-5">
+          <div className="neo-card xl:col-span-2">
+            <div className="flex items-center justify-between gap-4 border-b-4 border-black px-4 py-4 sm:px-5">
               <div>
-                <h2 className="text-base font-semibold text-white">Link Terbaru</h2>
-                <p className="mt-1 text-sm text-zinc-400">Daftar safelink/video terbaru.</p>
+                <h2 className="text-base font-extrabold text-black uppercase">Link Terbaru</h2>
+                <p className="mt-1 text-sm font-medium text-black/60">Daftar safelink/video terbaru.</p>
               </div>
-              <Link
-                href="/admin/generate"
-                className="hidden rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-blue-500 sm:inline-flex"
-              >
+              <Link href="/admin/generate" className="neo-btn-primary hidden !min-h-0 px-4 py-2.5 text-xs sm:inline-flex">
                 Buat Link
               </Link>
             </div>
 
             <div className="overflow-x-auto">
               <table className="min-w-full text-left text-sm">
-                <thead className="text-zinc-400">
-                  <tr className="border-b border-white/10">
-                    <th className="px-4 py-3 font-medium sm:px-5">Judul</th>
-                    <th className="px-4 py-3 font-medium sm:px-5">ID</th>
-                    <th className="px-4 py-3 font-medium sm:px-5">Klik</th>
-                    <th className="px-4 py-3 font-medium sm:px-5">Tanggal</th>
-                    <th className="px-4 py-3 font-medium sm:px-5">Status</th>
+                <thead>
+                  <tr className="border-b-4 border-black bg-black text-white">
+                    <th className="px-4 py-3 font-bold uppercase sm:px-5">Judul</th>
+                    <th className="px-4 py-3 font-bold uppercase sm:px-5">ID</th>
+                    <th className="px-4 py-3 font-bold uppercase sm:px-5">Klik</th>
+                    <th className="px-4 py-3 font-bold uppercase sm:px-5">Tanggal</th>
+                    <th className="px-4 py-3 font-bold uppercase sm:px-5">Status</th>
                   </tr>
                 </thead>
                 <tbody>
                   {data.recentLinks.length === 0 ? (
                     <tr>
-                      <td colSpan={5} className="px-4 py-6 text-center text-zinc-500 sm:px-5">
+                      <td colSpan={5} className="px-4 py-6 text-center font-bold text-black/50 sm:px-5">
                         Belum ada link. Buat link dari halaman Generate.
                       </td>
                     </tr>
                   ) : (
                     data.recentLinks.map((item) => (
-                      <tr key={item.id} className="border-b border-white/5 last:border-0 hover:bg-white/3">
+                      <tr key={item.id} className="border-b-2 border-black/15 last:border-0 hover:bg-amber-50">
                         <td className="px-4 py-3.5 sm:px-5">
                           <Link
                             href={`/admin/links/${item.id}`}
-                            className="font-medium text-blue-300 hover:text-blue-200 hover:underline"
+                            className="font-bold text-black underline decoration-2 underline-offset-2 hover:bg-yellow-300"
                           >
                             {item.title}
                           </Link>
                         </td>
-                        <td className="px-4 py-3.5 font-mono text-xs text-zinc-400 sm:px-5">{item.youtubeId}</td>
-                        <td className="px-4 py-3.5 text-zinc-300 sm:px-5">{item.clicks}</td>
-                        <td className="px-4 py-3.5 text-zinc-400 sm:px-5">{item.date}</td>
+                        <td className="px-4 py-3.5 font-mono text-xs font-medium text-black/60 sm:px-5">{item.youtubeId}</td>
+                        <td className="px-4 py-3.5 font-bold text-black sm:px-5">{item.clicks}</td>
+                        <td className="px-4 py-3.5 font-medium text-black/60 sm:px-5">{item.date}</td>
                         <td className="px-4 py-3.5 sm:px-5">
-                          <span className="inline-flex rounded-full bg-emerald-500/10 px-2.5 py-1 text-xs font-medium text-emerald-300">
+                          <span className="neo-badge border-black bg-lime-300">
                             {item.status}
                           </span>
                         </td>
@@ -222,29 +221,20 @@ export default async function AdminDashboardPage() {
           </div>
         </section>
 
-        <section className="rounded-2xl border border-white/10 bg-[#141821] p-5">
+        <section className="neo-card p-5">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <h2 className="text-base font-semibold text-white">Aksi Cepat</h2>
-              <p className="mt-1 text-sm text-zinc-400">Shortcut untuk tugas umum.</p>
+              <h2 className="text-base font-extrabold text-black uppercase">Aksi Cepat</h2>
+              <p className="mt-1 text-sm font-medium text-black/60">Shortcut untuk tugas umum.</p>
             </div>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-              <Link
-                href="/admin/generate"
-                className="rounded-xl bg-blue-600 px-4 py-3 text-center text-sm font-semibold text-white hover:bg-blue-500"
-              >
+              <Link href="/admin/generate" className="neo-btn-primary !min-h-0 px-4 py-3 text-xs">
                 Generate Safelink
               </Link>
-              <Link
-                href="/safelink?id=9bZkp7q19f0"
-                className="rounded-xl border border-white/10 bg-white/4 px-4 py-3 text-center text-sm font-medium text-zinc-200 hover:bg-white/7"
-              >
+              <Link href="/safelink?id=9bZkp7q19f0" className="neo-btn !min-h-0 bg-white px-4 py-3 text-xs">
                 Contoh Safelink
               </Link>
-              <Link
-                href="/watch?id=9bZkp7q19f0"
-                className="rounded-xl border border-white/10 bg-white/4 px-4 py-3 text-center text-sm font-medium text-zinc-200 hover:bg-white/7"
-              >
+              <Link href="/watch?id=9bZkp7q19f0" className="neo-btn !min-h-0 bg-white px-4 py-3 text-xs">
                 Contoh Video
               </Link>
             </div>

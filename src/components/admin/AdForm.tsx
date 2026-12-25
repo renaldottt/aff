@@ -9,11 +9,7 @@ const initialState: AdFormState = {};
 function SubmitButton() {
   const { pending } = useFormStatus();
   return (
-    <button
-      type="submit"
-      disabled={pending}
-      className="min-h-12 w-full rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
-    >
+    <button type="submit" disabled={pending} className="neo-btn-primary w-full sm:w-auto">
       {pending ? "Menyimpan..." : "Tambah Iklan"}
     </button>
   );
@@ -26,43 +22,33 @@ export default function AdForm() {
     <form action={formAction} className="space-y-4">
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
-          <label htmlFor="ad-name" className="mb-2 block text-sm font-medium text-zinc-200">
-            Nama iklan <span className="text-zinc-500">(opsional)</span>
+          <label htmlFor="ad-name" className="neo-label">
+            Nama iklan <span className="text-black/40 normal-case">(opsional)</span>
           </label>
           <input
             id="ad-name"
             name="name"
             type="text"
             placeholder="Contoh: Promo Shopee Desember"
-            className="min-h-12 w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-base text-white outline-none placeholder:text-zinc-500 focus:border-blue-500 focus:ring-3 focus:ring-blue-500/20"
+            className="neo-input"
           />
         </div>
 
         <div>
-          <label htmlFor="ad-type" className="mb-2 block text-sm font-medium text-zinc-200">
+          <label htmlFor="ad-type" className="neo-label">
             Tipe
           </label>
-          <select
-            id="ad-type"
-            name="type"
-            defaultValue="html"
-            className="min-h-12 w-full rounded-xl border border-white/10 bg-[#141821] px-4 py-3 text-base text-white outline-none focus:border-blue-500 focus:ring-3 focus:ring-blue-500/20"
-          >
+          <select id="ad-type" name="type" defaultValue="html" className="neo-input">
             <option value="html">HTML / Script</option>
             <option value="affiliate">Link Affiliate (Shopee, dll)</option>
           </select>
         </div>
 
         <div>
-          <label htmlFor="ad-position" className="mb-2 block text-sm font-medium text-zinc-200">
+          <label htmlFor="ad-position" className="neo-label">
             Posisi
           </label>
-          <select
-            id="ad-position"
-            name="position"
-            defaultValue="safelink_top"
-            className="min-h-12 w-full rounded-xl border border-white/10 bg-[#141821] px-4 py-3 text-base text-white outline-none focus:border-blue-500 focus:ring-3 focus:ring-blue-500/20"
-          >
+          <select id="ad-position" name="position" defaultValue="safelink_top" className="neo-input">
             <option value="safelink_top">Safelink — atas</option>
             <option value="safelink_bottom">Safelink — bawah</option>
           </select>
@@ -70,7 +56,7 @@ export default function AdForm() {
       </div>
 
       <div>
-        <label htmlFor="ad-code" className="mb-2 block text-sm font-medium text-zinc-200">
+        <label htmlFor="ad-code" className="neo-label">
           Kode / Link
         </label>
         <textarea
@@ -81,20 +67,20 @@ export default function AdForm() {
           placeholder={
             'HTML: <a href="...">Promo</a>  atau  Affiliate: https://s.shopee.co.id/...'
           }
-          className="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 font-mono text-sm text-white outline-none placeholder:text-zinc-500 focus:border-blue-500 focus:ring-3 focus:ring-blue-500/20"
+          className="neo-input font-mono text-sm"
         />
-        <p className="mt-1.5 text-xs text-zinc-500">
+        <p className="mt-1.5 text-xs font-medium text-black/50">
           Untuk tipe affiliate, masukkan URL lengkap. Untuk tipe HTML, masukkan potongan HTML/script iklan.
         </p>
       </div>
 
       {state.error ? (
-        <p className="rounded-xl border border-red-500/20 bg-red-500/10 px-4 py-3 text-sm text-red-200">
+        <p className="rounded-lg border-4 border-black bg-red-400 px-4 py-3 text-sm font-bold text-black shadow-neo-sm">
           {state.error}
         </p>
       ) : null}
       {state.success ? (
-        <p className="rounded-xl border border-emerald-500/20 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-200">
+        <p className="rounded-lg border-4 border-black bg-lime-300 px-4 py-3 text-sm font-bold text-black shadow-neo-sm">
           {state.success}
         </p>
       ) : null}

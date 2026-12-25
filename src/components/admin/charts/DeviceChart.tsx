@@ -4,7 +4,7 @@ import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
 
 type Item = { name: string; value: number };
 
-const COLORS = ["#4f8cff", "#22c55e", "#f59e0b", "#a78bfa"];
+const COLORS = ["#facc15", "#f472b6", "#22d3ee", "#a3e635"];
 
 export default function DeviceChart({ data }: { data: Item[] }) {
   const total = data.reduce((a, b) => a + b.value, 0);
@@ -21,18 +21,21 @@ export default function DeviceChart({ data }: { data: Item[] }) {
               innerRadius={62}
               outerRadius={92}
               paddingAngle={3}
-              stroke="none"
+              stroke="#0a0a0a"
+              strokeWidth={3}
             >
               {safeData.map((entry, index) => (
-                <Cell key={entry.name} fill={total > 0 ? COLORS[index % COLORS.length] : "#334155"} />
+                <Cell key={entry.name} fill={total > 0 ? COLORS[index % COLORS.length] : "#e5e5e5"} />
               ))}
             </Pie>
             <Tooltip
               contentStyle={{
-                background: "#141821",
-                border: "1px solid rgba(255,255,255,0.1)",
-                borderRadius: "10px",
-                color: "#fff",
+                background: "#fff",
+                border: "3px solid #0a0a0a",
+                borderRadius: "8px",
+                boxShadow: "4px 4px 0 0 #0a0a0a",
+                color: "#0a0a0a",
+                fontWeight: 700,
               }}
             />
           </PieChart>
@@ -42,13 +45,16 @@ export default function DeviceChart({ data }: { data: Item[] }) {
         {data.map((item, index) => (
           <div key={item.name} className="flex items-center justify-between text-sm">
             <div className="flex items-center gap-2">
-              <span className="inline-block h-2.5 w-2.5 rounded-full" style={{ backgroundColor: COLORS[index % COLORS.length] }} />
-              <span className="text-zinc-300">{item.name}</span>
+              <span
+                className="inline-block h-3 w-3 rounded-full border-2 border-black"
+                style={{ backgroundColor: COLORS[index % COLORS.length] }}
+              />
+              <span className="font-bold text-black">{item.name}</span>
             </div>
-            <span className="font-medium text-zinc-200">{item.value}%</span>
+            <span className="font-extrabold text-black">{item.value}%</span>
           </div>
         ))}
-        {total === 0 ? <p className="text-sm text-zinc-500">Belum ada data klik.</p> : null}
+        {total === 0 ? <p className="text-sm font-bold text-black/50">Belum ada data klik.</p> : null}
       </div>
     </div>
   );

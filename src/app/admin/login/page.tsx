@@ -15,24 +15,24 @@ export default async function AdminLoginPage() {
   if (session) redirect("/admin/dashboard");
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#0b0d12] px-4 py-10">
+    <div className="flex min-h-screen items-center justify-center bg-[#fff6df] px-4 py-10">
       <div className="w-full max-w-md">
         <div className="mb-8 text-center">
-          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-600 text-xl font-bold text-white shadow-lg shadow-blue-600/20">
+          <div className="mx-auto mb-4 flex h-16 w-16 -rotate-3 items-center justify-center rounded-lg border-4 border-black bg-yellow-300 text-2xl font-black text-black shadow-neo">
             A
           </div>
-          <p className="text-sm font-medium tracking-wide text-blue-400">ADMIN PANEL</p>
-          <h1 className="mt-2 text-3xl font-semibold tracking-tight text-white">Masuk ke dashboard</h1>
-          <p className="mt-3 text-sm leading-6 text-zinc-400">
+          <p className="neo-badge border-black bg-black text-white">Admin Panel</p>
+          <h1 className="mt-3 text-3xl font-black tracking-tight text-black uppercase">Masuk ke dashboard</h1>
+          <p className="mt-3 text-sm leading-6 font-medium text-black/70">
             Kelola video, safelink, dan pengaturan dari satu tempat.
           </p>
         </div>
 
-        <div className="rounded-2xl border border-white/10 bg-[#141821] p-6 shadow-2xl shadow-black/20 sm:p-7">
+        <div className="neo-card p-6 sm:p-7">
           <LoginForm />
         </div>
 
-        <p className="mt-6 text-center text-xs text-zinc-500">© 2026 Admin Panel</p>
+        <p className="mt-6 text-center text-xs font-bold text-black/50 uppercase">© 2026 Admin Panel</p>
       </div>
     </div>
   );

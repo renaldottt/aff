@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 :root {
-  --background: #0b0d12;
-  --foreground: #ededed;
+  --background: #fff6df;
+  --foreground: #0a0a0a;
 }
 
 @theme inline {
@@ -18,8 +18,60 @@ body {
   font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
 }
 
+::selection {
+  background: #0a0a0a;
+  color: #fff6df;
+}
+
 @keyframes bob {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-8px); }
 }
 
+/* Neubrutalism: hard offset shadows, no blur */
+@utility shadow-neo-sm {
+  box-shadow: 2px 2px 0 0 #0a0a0a;
+}
+@utility shadow-neo {
+  box-shadow: 4px 4px 0 0 #0a0a0a;
+}
+@utility shadow-neo-lg {
+  box-shadow: 8px 8px 0 0 #0a0a0a;
+}
+@utility shadow-neo-white {
+  box-shadow: 4px 4px 0 0 #fff6df;
+}
+
+@layer components {
+  .neo-card {
+    @apply rounded-lg border-4 border-black bg-white shadow-neo-lg;
+  }
+
+  .neo-btn {
+    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-lg border-4 border-black bg-white px-4 py-3 text-sm font-extrabold tracking-wide text-black uppercase shadow-neo transition-all duration-100 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-neo-lg active:translate-x-0.5 active:translate-y-0.5 active:shadow-none disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .neo-btn-primary {
+    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-lg border-4 border-black bg-yellow-300 px-4 py-3 text-sm font-extrabold tracking-wide text-black uppercase shadow-neo transition-all duration-100 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-neo-lg active:translate-x-0.5 active:translate-y-0.5 active:shadow-none disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .neo-btn-dark {
+    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-lg border-4 border-black bg-black px-4 py-3 text-sm font-extrabold tracking-wide text-white uppercase shadow-neo transition-all duration-100 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-neo-lg active:translate-x-0.5 active:translate-y-0.5 active:shadow-none disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .neo-btn-danger {
+    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-lg border-4 border-black bg-red-400 px-4 py-3 text-sm font-extrabold tracking-wide text-black uppercase shadow-neo transition-all duration-100 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-neo-lg active:translate-x-0.5 active:translate-y-0.5 active:shadow-none disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .neo-btn-sm {
+    @apply inline-flex min-h-9 items-center justify-center gap-1.5 rounded-md border-2 border-black px-3 py-1.5 text-xs font-extrabold tracking-wide text-black uppercase shadow-neo-sm transition-all duration-100 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-neo active:translate-x-0.5 active:translate-y-0.5 active:shadow-none disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .neo-input {
+    @apply w-full rounded-lg border-4 border-black bg-white px-4 py-3 text-base font-medium text-black placeholder:font-normal placeholder:text-black/40 outline-none transition-all focus:-translate-x-0.5 focus:-translate-y-0.5 focus:shadow-neo;
+  }
+
+  .neo-badge {
+    @apply inline-flex items-center rounded-md border-2 border-black px-2.5 py-1 text-xs font-bold tracking-wide uppercase;
+  }
+
+  .neo-label {
+    @apply mb-2 block text-xs font-bold tracking-wide text-black uppercase;
+  }
+}

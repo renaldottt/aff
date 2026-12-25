@@ -18,8 +18,8 @@ function AdSlot({ ads }: { ads: PublicAd[] }) {
   return (
     <div className="mx-auto w-full max-w-3xl space-y-3 px-4 pt-4">
       {ads.map((ad) => (
-        <div key={ad.id} className="overflow-hidden rounded-2xl border border-white/10 bg-[#141821]">
-          <p className="border-b border-white/5 px-4 py-2 text-[10px] font-semibold tracking-widest text-zinc-500 uppercase">
+        <div key={ad.id} className="overflow-hidden rounded-lg border-4 border-black bg-white shadow-neo">
+          <p className="border-b-2 border-black bg-black px-4 py-2 text-[10px] font-extrabold tracking-widest text-white uppercase">
             Iklan
           </p>
           {ad.type === "affiliate" ? (
@@ -27,13 +27,13 @@ function AdSlot({ ads }: { ads: PublicAd[] }) {
               href={ad.code}
               target="_blank"
               rel="noopener noreferrer nofollow sponsored"
-              className="block px-4 py-4 text-sm font-medium text-orange-300 hover:bg-white/5"
+              className="block px-4 py-4 text-sm font-bold text-black hover:bg-yellow-200"
             >
               {ad.name || "Lihat penawaran"} →
             </a>
           ) : (
             <div
-              className="px-4 py-4 text-sm text-zinc-300 [&_a]:text-blue-300 [&_a]:underline [&_img]:max-w-full"
+              className="px-4 py-4 text-sm text-black [&_a]:font-bold [&_a]:text-pink-600 [&_a]:underline [&_img]:max-w-full"
               dangerouslySetInnerHTML={{ __html: ad.code }}
             />
           )}
@@ -65,7 +65,7 @@ function LinkIcon() {
       height="24"
       fill="none"
       stroke="currentColor"
-      strokeWidth="2"
+      strokeWidth="3"
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
@@ -143,13 +143,13 @@ export default function SafelinkClient() {
 
   if (!targetId) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-black px-4">
-        <div className="text-center">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-600/15 text-blue-400">
+      <main className="flex min-h-screen items-center justify-center bg-[#fff6df] px-4">
+        <div className="neo-card -rotate-1 p-8 text-center">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-lg border-4 border-black bg-red-300 text-black">
             <LinkIcon />
           </div>
-          <p className="mt-4 text-lg font-semibold text-white">Link tidak valid</p>
-          <p className="mt-1 text-sm text-zinc-500">Parameter video tidak ditemukan.</p>
+          <p className="mt-4 text-lg font-extrabold text-black uppercase">Link tidak valid</p>
+          <p className="mt-1 text-sm font-medium text-black/60">Parameter video tidak ditemukan.</p>
         </div>
       </main>
     );
@@ -160,29 +160,29 @@ export default function SafelinkClient() {
   const thumbnail = `https://i.ytimg.com/vi/${encodeURIComponent(targetId)}/hqdefault.jpg`;
 
   return (
-    <main className="min-h-screen bg-black">
-      <div className="sticky top-0 z-20 border-b border-white/10 bg-[#0b0d12]/95 backdrop-blur">
+    <main className="min-h-screen bg-[#fff6df]">
+      <div className="sticky top-0 z-20 border-b-4 border-black bg-yellow-300">
         <div className="mx-auto flex max-w-3xl items-center gap-3 px-4 py-3">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-blue-500/30 bg-blue-600/15 text-lg font-bold text-blue-300">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-4 border-black bg-white text-lg font-black text-black">
             {Math.max(seconds, 0)}
           </div>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-medium text-white">
+            <p className="truncate text-sm font-extrabold text-black">
               {seconds > 0 ? "Menyiapkan video..." : "Video siap ditonton"}
             </p>
-            <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-white/10">
+            <div className="mt-1.5 h-2.5 w-full overflow-hidden rounded-full border-2 border-black bg-white">
               <div
-                className="h-full rounded-full bg-blue-500 transition-all duration-500"
+                className="h-full bg-pink-500 transition-all duration-500"
                 style={{ width: `${progress}%` }}
               />
             </div>
-            {error ? <p className="mt-1 truncate text-xs text-red-300">{error}</p> : null}
+            {error ? <p className="mt-1 truncate text-xs font-bold text-red-700">{error}</p> : null}
           </div>
           <button
             type="button"
             disabled={!canContinue}
             onClick={handleContinue}
-            className="min-h-11 shrink-0 rounded-xl bg-blue-600 px-4 text-sm font-semibold text-white transition hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-50"
+            className="neo-btn-dark shrink-0 !min-h-0 px-4 py-2.5 text-xs"
           >
             {pending ? "Memproses..." : "Lanjutkan"}
           </button>
@@ -192,41 +192,41 @@ export default function SafelinkClient() {
       <AdSlot ads={ads.filter((ad) => ad.position === "safelink_top")} />
 
       <article className="mx-auto w-full max-w-3xl px-4 pb-16 pt-6 sm:pt-8">
-        <p className="text-xs font-semibold tracking-widest text-blue-400 uppercase">動画</p>
-        <h1 className="mt-2 text-2xl leading-tight font-semibold tracking-tight text-white sm:text-3xl">
+        <p className="inline-block -rotate-1 bg-cyan-200 px-2 py-0.5 text-xs font-extrabold tracking-widest text-black uppercase">動画</p>
+        <h1 className="mt-3 text-2xl leading-tight font-black tracking-tight text-black sm:text-3xl">
           {title}
         </h1>
-        <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-zinc-400">
+        <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-bold text-black/60">
           <span>{author}</span>
           <span aria-hidden="true">•</span>
           <span>カウントダウンが終わると視聴できます</span>
         </div>
 
-        <div className="relative mt-6 aspect-video overflow-hidden rounded-2xl border border-white/10 bg-[#141821]">
+        <div className="relative mt-6 aspect-video overflow-hidden rounded-lg border-4 border-black bg-white shadow-neo-lg">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={thumbnail} alt={title} className="absolute inset-0 h-full w-full object-cover" />
         </div>
-        <p className="mt-2 text-xs text-zinc-500">YouTube のサムネイル画像です。</p>
+        <p className="mt-2 text-xs font-bold text-black/50">YouTube のサムネイル画像です。</p>
 
-        <div className="mt-6 space-y-4 text-[15px] leading-7 text-zinc-300">
+        <div className="mt-6 space-y-4 text-[15px] leading-7 font-medium text-black/80">
           <p>
-            このページでは、チャンネル <span className="text-white">{author}</span> の動画{" "}
-            <span className="text-white">&ldquo;{title}&rdquo;</span>{" "}
+            このページでは、チャンネル <span className="font-extrabold text-black">{author}</span> の動画{" "}
+            <span className="font-extrabold text-black">&ldquo;{title}&rdquo;</span>{" "}
             をそのまま視聴できます。上部のカウントダウンが終わると{" "}
-            <span className="text-white">Lanjutkan</span>{" "}
+            <span className="font-extrabold text-black">Lanjutkan</span>{" "}
             ボタンが有効になり、動画プレーヤーのページへ移動します。
           </p>
           <p>
             動画は YouTube の公式プレーヤーで再生されるため、元の配信元から直接視聴できます。このページはあくまで案内役で、動画の情報を表示し、少し待ってからプレーヤーへ転送します。
           </p>
 
-          <h2 className="pt-2 text-lg font-semibold text-white">カウントダウンがある理由</h2>
+          <h2 className="inline-block bg-lime-200 px-2 py-0.5 text-lg font-extrabold text-black">カウントダウンがある理由</h2>
           <p>
             短いカウントダウンは、動画を開く前にページを完全に読み込むためのものです。また、各訪問は匿名で記録されるため（デバイスの種類など）、リンクの所有者はこの動画がどれくらい視聴されたかを把握できます。
           </p>
 
-          <h2 className="pt-2 text-lg font-semibold text-white">視聴のヒント</h2>
-          <ul className="list-disc space-y-1.5 pl-5">
+          <h2 className="inline-block bg-lime-200 px-2 py-0.5 text-lg font-extrabold text-black">視聴のヒント</h2>
+          <ul className="list-disc space-y-1.5 pl-5 marker:text-black">
             <li>「Lanjutkan」を押す前に、インターネット接続が安定していることを確認してください。</li>
             <li>上部のカウントダウンがゼロになるまでお待ちください。</li>
             <li>ボタンが有効にならない場合は、ページを再読み込みしてもう一度お試しください。</li>

@@ -19,7 +19,7 @@ export default function CopyLinkButton({ value }: { value: string }) {
     <button
       type="button"
       onClick={copy}
-      className="shrink-0 rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-xs font-medium text-zinc-200 hover:bg-white/10"
+      className={`neo-btn-sm shrink-0 font-bold ${copied ? "border-black bg-lime-300" : "bg-white"}`}
     >
       {copied ? "Tersalin" : "Salin"}
     </button>

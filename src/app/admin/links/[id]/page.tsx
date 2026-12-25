@@ -88,7 +88,7 @@ export default async function AdminLinkDetailPage({
   if (data && "dbError" in data) {
     return (
       <AdminShell username={session?.username || "Admin"}>
-        <div className="rounded-2xl border border-amber-500/20 bg-amber-500/10 px-4 py-3 text-sm text-amber-100">
+        <div className="rounded-lg border-4 border-black bg-orange-300 px-4 py-3 text-sm font-bold text-black shadow-neo-sm">
           Database belum terhubung / belum dimigrasi. Jalankan migrasi Prisma dan pastikan `DATABASE_URL` benar.
         </div>
       </AdminShell>
@@ -111,6 +111,7 @@ export default async function AdminLinkDetailPage({
     { label: "Klik 7 Hari", value: String(clicks7Days) },
     { label: "Dibuat", value: link.createdAt.toISOString().slice(0, 10) },
   ];
+  const STAT_COLORS = ["bg-yellow-200", "bg-cyan-200", "bg-pink-200", "bg-lime-200"];
 
   return (
     <AdminShell username={session?.username || "Admin"}>
@@ -118,15 +119,15 @@ export default async function AdminLinkDetailPage({
         <div>
           <Link
             href="/admin/dashboard"
-            className="inline-flex min-h-9 items-center gap-1.5 text-sm text-zinc-400 hover:text-white"
+            className="inline-flex min-h-9 items-center gap-1.5 text-sm font-bold text-black/60 hover:text-black"
           >
             <span aria-hidden="true">←</span> Kembali ke Dashboard
           </Link>
-          <h1 className="mt-3 text-2xl font-semibold tracking-tight text-white">{title}</h1>
-          <p className="mt-1 font-mono text-xs text-zinc-500">YouTube ID: {link.youtubeId}</p>
+          <h1 className="mt-3 text-2xl font-black tracking-tight text-black uppercase">{title}</h1>
+          <p className="mt-1 font-mono text-xs font-medium text-black/50">YouTube ID: {link.youtubeId}</p>
         </div>
 
-        <div className="overflow-hidden rounded-2xl border border-white/10 bg-black">
+        <div className="overflow-hidden rounded-lg border-4 border-black bg-black shadow-neo-lg">
           <div className="aspect-video w-full">
             <iframe
               className="h-full w-full"
@@ -139,36 +140,36 @@ export default async function AdminLinkDetailPage({
           </div>
         </div>
 
-        <section className="rounded-2xl border border-white/10 bg-[#141821] p-4 sm:p-5">
-          <h2 className="text-base font-semibold text-white">Link Video</h2>
-          <p className="mt-1 text-sm text-zinc-400">Bagikan safelink, atau buka langsung halaman tonton.</p>
+        <section className="neo-card p-4 sm:p-5">
+          <h2 className="text-base font-extrabold text-black uppercase">Link Video</h2>
+          <p className="mt-1 text-sm font-medium text-black/60">Bagikan safelink, atau buka langsung halaman tonton.</p>
 
           <div className="mt-4 space-y-3">
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-              <span className="w-24 shrink-0 text-xs font-medium text-zinc-400">Safelink</span>
-              <div className="flex min-w-0 flex-1 items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-3 py-2">
-                <span className="min-w-0 flex-1 truncate font-mono text-xs text-zinc-200">{safelinkUrl}</span>
+              <span className="w-24 shrink-0 text-xs font-bold text-black/60 uppercase">Safelink</span>
+              <div className="flex min-w-0 flex-1 items-center gap-2 rounded-lg border-2 border-black bg-amber-50 px-3 py-2">
+                <span className="min-w-0 flex-1 truncate font-mono text-xs font-medium text-black">{safelinkUrl}</span>
                 <CopyLinkButton value={safelinkUrl} />
               </div>
               <Link
                 href={`/safelink?id=${encodeURIComponent(link.youtubeId)}`}
                 target="_blank"
-                className="shrink-0 rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-center text-xs font-medium text-zinc-200 hover:bg-white/10"
+                className="neo-btn-sm shrink-0 bg-white text-center font-bold"
               >
                 Buka
               </Link>
             </div>
 
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-              <span className="w-24 shrink-0 text-xs font-medium text-zinc-400">Watch</span>
-              <div className="flex min-w-0 flex-1 items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-3 py-2">
-                <span className="min-w-0 flex-1 truncate font-mono text-xs text-zinc-200">{watchUrl}</span>
+              <span className="w-24 shrink-0 text-xs font-bold text-black/60 uppercase">Watch</span>
+              <div className="flex min-w-0 flex-1 items-center gap-2 rounded-lg border-2 border-black bg-amber-50 px-3 py-2">
+                <span className="min-w-0 flex-1 truncate font-mono text-xs font-medium text-black">{watchUrl}</span>
                 <CopyLinkButton value={watchUrl} />
               </div>
               <Link
                 href={`/watch?id=${encodeURIComponent(link.youtubeId)}`}
                 target="_blank"
-                className="shrink-0 rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-center text-xs font-medium text-zinc-200 hover:bg-white/10"
+                className="neo-btn-sm shrink-0 bg-white text-center font-bold"
               >
                 Buka
               </Link>
@@ -176,59 +177,59 @@ export default async function AdminLinkDetailPage({
           </div>
         </section>
 
-        <section className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
-          {stats.map((stat) => (
-            <div key={stat.label} className="rounded-2xl border border-white/10 bg-[#141821] p-4 sm:p-5">
-              <p className="text-sm text-zinc-400">{stat.label}</p>
-              <p className="mt-2 text-2xl font-semibold tracking-tight text-white sm:text-3xl">{stat.value}</p>
+        <section className="grid grid-cols-2 gap-4 xl:grid-cols-4">
+          {stats.map((stat, i) => (
+            <div key={stat.label} className={`rounded-lg border-4 border-black p-4 shadow-neo sm:p-5 ${STAT_COLORS[i % STAT_COLORS.length]}`}>
+              <p className="text-sm font-bold text-black/70">{stat.label}</p>
+              <p className="mt-2 text-2xl font-black tracking-tight text-black sm:text-3xl">{stat.value}</p>
             </div>
           ))}
         </section>
 
         <section className="grid gap-6 xl:grid-cols-3">
-          <div className="rounded-2xl border border-white/10 bg-[#141821] p-4 sm:p-5 xl:col-span-2">
-            <h2 className="text-base font-semibold text-white">Klik 7 Hari Terakhir</h2>
-            <p className="mt-1 text-sm text-zinc-400">Tren klik untuk video ini.</p>
+          <div className="neo-card p-4 sm:p-5 xl:col-span-2">
+            <h2 className="text-base font-extrabold text-black uppercase">Klik 7 Hari Terakhir</h2>
+            <p className="mt-1 text-sm font-medium text-black/60">Tren klik untuk video ini.</p>
             <div className="mt-4">
               <ClicksChart data={clicksChart} />
             </div>
           </div>
 
-          <div className="rounded-2xl border border-white/10 bg-[#141821] p-4 sm:p-5">
-            <h2 className="text-base font-semibold text-white">Perangkat Pengguna</h2>
-            <p className="mt-1 text-sm text-zinc-400">Komposisi device untuk video ini.</p>
+          <div className="neo-card p-4 sm:p-5">
+            <h2 className="text-base font-extrabold text-black uppercase">Perangkat Pengguna</h2>
+            <p className="mt-1 text-sm font-medium text-black/60">Komposisi device untuk video ini.</p>
             <div className="mt-4">
               <DeviceChart data={deviceChart} />
             </div>
           </div>
         </section>
 
-        <section className="rounded-2xl border border-white/10 bg-[#141821]">
-          <div className="border-b border-white/10 px-4 py-4 sm:px-5">
-            <h2 className="text-base font-semibold text-white">Klik Terbaru</h2>
-            <p className="mt-1 text-sm text-zinc-400">20 klik terakhir pada video ini.</p>
+        <section className="neo-card">
+          <div className="border-b-4 border-black px-4 py-4 sm:px-5">
+            <h2 className="text-base font-extrabold text-black uppercase">Klik Terbaru</h2>
+            <p className="mt-1 text-sm font-medium text-black/60">20 klik terakhir pada video ini.</p>
           </div>
           <div className="overflow-x-auto">
             <table className="min-w-full text-left text-sm">
-              <thead className="text-zinc-400">
-                <tr className="border-b border-white/10">
-                  <th className="px-4 py-3 font-medium sm:px-5">Waktu</th>
-                  <th className="px-4 py-3 font-medium sm:px-5">Perangkat</th>
+              <thead>
+                <tr className="border-b-4 border-black bg-black text-white">
+                  <th className="px-4 py-3 font-bold uppercase sm:px-5">Waktu</th>
+                  <th className="px-4 py-3 font-bold uppercase sm:px-5">Perangkat</th>
                 </tr>
               </thead>
               <tbody>
                 {link.clicks.length === 0 ? (
                   <tr>
-                    <td colSpan={2} className="px-4 py-6 text-center text-zinc-500 sm:px-5">
+                    <td colSpan={2} className="px-4 py-6 text-center font-bold text-black/50 sm:px-5">
                       Belum ada klik untuk video ini.
                     </td>
                   </tr>
                 ) : (
                   link.clicks.map((click) => (
-                    <tr key={click.id} className="border-b border-white/5 last:border-0">
-                      <td className="px-4 py-3.5 text-zinc-300 sm:px-5">{formatDateTime(click.createdAt)}</td>
-                      <td className="px-4 py-3.5 text-zinc-300 sm:px-5">
-                        <span className="inline-flex rounded-full bg-white/6 px-2.5 py-1 text-xs font-medium text-zinc-200">
+                    <tr key={click.id} className="border-b-2 border-black/15 last:border-0">
+                      <td className="px-4 py-3.5 font-medium text-black sm:px-5">{formatDateTime(click.createdAt)}</td>
+                      <td className="px-4 py-3.5 sm:px-5">
+                        <span className="neo-badge border-black bg-amber-50">
                           {click.device || "unknown"}
                         </span>
                       </td>
