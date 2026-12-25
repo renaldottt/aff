@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import AdForm from "@/components/admin/AdForm";
+import AdListItem from "@/components/admin/AdListItem";
 import AdminShell from "@/components/admin/AdminShell";
 import IdleRedirectForm from "@/components/admin/IdleRedirectForm";
 import { getSession } from "@/lib/auth";
 import { activeIdleUrlIndex, msUntilNextRotation, parseIdleRedirectConfig } from "@/lib/idleRedirect";
 import { prisma } from "@/lib/prisma";
-import { deleteAdAction, toggleAdAction } from "./actions";
 
 const IDLE_REDIRECT_POSITION = "safelink_idle_redirect";
 
@@ -16,11 +16,6 @@ export const metadata: Metadata = {
 };
 
 export const instant = false;
-
-const POSITION_LABELS: Record<string, string> = {
-  safelink_top: "Safelink — atas",
-  safelink_bottom: "Safelink — bawah",
-};
 
 async function getAds() {
   try {
@@ -110,46 +105,18 @@ export default async function AdminAdsPage() {
           ) : (
             <ul className="divide-y-2 divide-black/15">
               {visibleAds.map((ad) => (
-                <li key={ad.id} className="px-4 py-4 sm:px-5">
-                  <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                    <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <p className="font-extrabold text-black">{ad.name || "Iklan tanpa nama"}</p>
-                        <span className="neo-badge border-black bg-cyan-200">
-                          {ad.type === "affiliate" ? "Affiliate" : "HTML"}
-                        </span>
-                        <span className="neo-badge border-black bg-white">
-                          {POSITION_LABELS[ad.position] || ad.position}
-                        </span>
-                        <span
-                          className={`neo-badge border-black ${ad.isActive ? "bg-lime-300" : "bg-zinc-200"}`}
-                        >
-                          {ad.isActive ? "Aktif" : "Nonaktif"}
-                        </span>
-                      </div>
-                      <p className="mt-2 truncate font-mono text-xs font-medium text-black/60">{ad.code}</p>
-                      <p className="mt-1 text-xs font-bold text-black/40">
-                        Dibuat {ad.createdAt.toISOString().slice(0, 10)}
-                      </p>
-                    </div>
-
-                    <div className="flex shrink-0 items-center gap-2">
-                      <form action={toggleAdAction}>
-                        <input type="hidden" name="id" value={ad.id} />
-                        <input type="hidden" name="isActive" value={ad.isActive ? "false" : "true"} />
-                        <button type="submit" className="neo-btn-sm bg-white font-bold">
-                          {ad.isActive ? "Nonaktifkan" : "Aktifkan"}
-                        </button>
-                      </form>
-                      <form action={deleteAdAction}>
-                        <input type="hidden" name="id" value={ad.id} />
-                        <button type="submit" className="neo-btn-sm border-black bg-red-400 font-bold">
-                          Hapus
-                        </button>
-                      </form>
-                    </div>
-                  </div>
-                </li>
+                <AdListItem
+                  key={ad.id}
+                  ad={{
+                    id: ad.id,
+                    name: ad.name,
+                    type: ad.type,
+                    position: ad.position,
+                    code: ad.code,
+                    isActive: ad.isActive,
+                    createdAtLabel: ad.createdAt.toISOString().slice(0, 10),
+                  }}
+                />
               ))}
             </ul>
           )}

@@ -37,6 +37,33 @@ export async function createAdAction(_prevState: AdFormState, formData: FormData
   return { success: "Iklan berhasil ditambahkan." };
 }
 
+export async function updateAdAction(_prevState: AdFormState, formData: FormData): Promise<AdFormState> {
+  const id = String(formData.get("id") || "");
+  const name = String(formData.get("name") || "").trim();
+  const type = String(formData.get("type") || "html");
+  const position = String(formData.get("position") || "safelink_top");
+  const code = String(formData.get("code") || "").trim();
+
+  if (!id) return { error: "Iklan tidak ditemukan." };
+  if (!code) return { error: "Kode atau link iklan wajib diisi." };
+  if (!AD_TYPES.includes(type as (typeof AD_TYPES)[number])) return { error: "Tipe iklan tidak valid." };
+  if (!AD_POSITIONS.includes(position as (typeof AD_POSITIONS)[number])) {
+    return { error: "Posisi iklan tidak valid." };
+  }
+
+  try {
+    await prisma.ad.update({
+      where: { id },
+      data: { name: name || null, type, position, code },
+    });
+  } catch {
+    return { error: "Gagal menyimpan perubahan. Pastikan database terhubung." };
+  }
+
+  revalidatePath("/admin/ads");
+  return { success: "Perubahan iklan disimpan." };
+}
+
 export async function toggleAdAction(formData: FormData) {
   const id = String(formData.get("id") || "");
   const isActive = formData.get("isActive") === "true";
