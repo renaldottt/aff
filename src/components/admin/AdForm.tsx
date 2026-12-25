@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
 import { createAdAction, type AdFormState } from "@/app/admin/ads/actions";
+import Toast from "./Toast";
 
 const initialState: AdFormState = {};
 
@@ -17,6 +18,11 @@ function SubmitButton() {
 
 export default function AdForm() {
   const [state, formAction] = useActionState(createAdAction, initialState);
+  const toast = state.error
+    ? ({ type: "error", message: state.error } as const)
+    : state.success
+      ? ({ type: "success", message: state.success } as const)
+      : null;
 
   return (
     <form action={formAction} className="space-y-4">
@@ -74,18 +80,9 @@ export default function AdForm() {
         </p>
       </div>
 
-      {state.error ? (
-        <p className="rounded-lg border-4 border-black bg-red-400 px-4 py-3 text-sm font-bold text-black shadow-neo-sm">
-          {state.error}
-        </p>
-      ) : null}
-      {state.success ? (
-        <p className="rounded-lg border-4 border-black bg-lime-300 px-4 py-3 text-sm font-bold text-black shadow-neo-sm">
-          {state.success}
-        </p>
-      ) : null}
-
       <SubmitButton />
+
+      {toast ? <Toast key={`${toast.type}:${toast.message}`} type={toast.type} message={toast.message} /> : null}
     </form>
   );
 }

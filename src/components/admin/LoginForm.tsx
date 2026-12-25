@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
 import { loginAction, type LoginState } from "@/app/admin/login/actions";
+import Toast from "./Toast";
 
 const initialState: LoginState = {};
 
@@ -50,13 +51,9 @@ export default function LoginForm() {
         />
       </div>
 
-      {state.error ? (
-        <p className="rounded-lg border-4 border-black bg-red-400 px-4 py-3 text-sm font-bold text-black shadow-neo-sm">
-          {state.error}
-        </p>
-      ) : null}
-
       <SubmitButton />
+
+      {state.error ? <Toast key={state.error} type="error" message={state.error} /> : null}
     </form>
   );
 }
