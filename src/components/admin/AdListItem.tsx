@@ -24,6 +24,13 @@ type Ad = {
 export default function AdListItem({ ad }: { ad: Ad }) {
   const [editing, setEditing] = useState(false);
   const [state, formAction, isPending] = useActionState(updateAdAction, initialState);
+
+  const [prevState, setPrevState] = useState(state);
+  if (state !== prevState) {
+    setPrevState(state);
+    if (state.success) setEditing(false);
+  }
+
   const toast = state.error
     ? ({ type: "error", message: state.error } as const)
     : state.success
@@ -129,6 +136,8 @@ export default function AdListItem({ ad }: { ad: Ad }) {
           </form>
         </div>
       </div>
+
+      {toast ? <Toast key={`${toast.type}:${toast.message}`} type={toast.type} message={toast.message} /> : null}
     </li>
   );
 }
