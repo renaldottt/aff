@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { parseUrlLines, stringifyIdleRedirectConfig } from "@/lib/idleRedirect";
 import { prisma } from "@/lib/prisma";
 
 export type AdFormState = {
@@ -51,8 +52,12 @@ export async function toggleAdAction(formData: FormData) {
 }
 
 export async function saveIdleRedirectAction(_prevState: AdFormState, formData: FormData): Promise<AdFormState> {
-  const code = String(formData.get("code") || "").trim();
-  if (!code) return { error: "Link Shopee wajib diisi." };
+  const urls = parseUrlLines(String(formData.get("urls") || ""));
+  const rotateMinutes = Math.max(1, Number(formData.get("rotateMinutes")) || 60);
+
+  if (urls.length === 0) return { error: "Minimal 1 link Shopee wajib diisi." };
+
+  const code = stringifyIdleRedirectConfig({ urls, rotateMinutes });
 
   try {
     const existing = await prisma.ad.findFirst({ where: { position: IDLE_REDIRECT_POSITION } });
@@ -74,7 +79,7 @@ export async function saveIdleRedirectAction(_prevState: AdFormState, formData: 
   }
 
   revalidatePath("/admin/ads");
-  return { success: "Link idle redirect disimpan." };
+  return { success: `${urls.length} link disimpan, rotasi tiap ${rotateMinutes} menit.` };
 }
 
 export async function toggleIdleRedirectAction(formData: FormData) {

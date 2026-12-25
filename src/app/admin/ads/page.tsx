@@ -4,6 +4,7 @@ import AdForm from "@/components/admin/AdForm";
 import AdminShell from "@/components/admin/AdminShell";
 import IdleRedirectForm from "@/components/admin/IdleRedirectForm";
 import { getSession } from "@/lib/auth";
+import { activeIdleUrlIndex, msUntilNextRotation, parseIdleRedirectConfig } from "@/lib/idleRedirect";
 import { prisma } from "@/lib/prisma";
 import { deleteAdAction, toggleAdAction, toggleIdleRedirectAction } from "./actions";
 
@@ -36,6 +37,9 @@ export default async function AdminAdsPage() {
   const data = await getAds();
   const idleRedirectAd = data.ads.find((ad) => ad.position === IDLE_REDIRECT_POSITION);
   const visibleAds = data.ads.filter((ad) => ad.position !== IDLE_REDIRECT_POSITION);
+  const idleConfig = parseIdleRedirectConfig(idleRedirectAd?.code);
+  const idleActiveIndex = activeIdleUrlIndex(idleConfig);
+  const idleMinutesLeft = idleConfig.urls.length > 0 ? Math.ceil(msUntilNextRotation(idleConfig) / 60000) : 0;
 
   return (
     <AdminShell username={session?.username || "Admin"}>
@@ -62,12 +66,23 @@ export default async function AdminAdsPage() {
             </span>
           </div>
           <p className="mt-2 text-sm font-medium text-black/70">
-            Saat pengunjung diam 15 detik di halaman Safelink, klik berikutnya otomatis membuka tab baru ke link ini
-            — maksimal 5x per sesi browser. Tidak tampil sebagai banner, jadi dipisah dari daftar iklan biasa.
+            Saat pengunjung diam 15 detik di halaman Safelink, klik berikutnya otomatis membuka tab baru ke link yang
+            sedang aktif — maksimal 5x per sesi browser. Tidak tampil sebagai banner, jadi dipisah dari daftar iklan
+            biasa. Bisa isi banyak link, otomatis gilir sesuai interval rotasi di bawah (dihitung dari waktu server,
+            tidak butuh cron).
           </p>
 
+          {idleConfig.urls.length > 0 ? (
+            <p className="mt-3 inline-block rounded-md border-2 border-black bg-white px-3 py-1.5 text-xs font-bold text-black">
+              Link aktif sekarang: #{idleActiveIndex + 1} dari {idleConfig.urls.length} — ganti lagi dalam ~{idleMinutesLeft} menit
+            </p>
+          ) : null}
+
           <div className="mt-4">
-            <IdleRedirectForm defaultUrl={idleRedirectAd?.code ?? ""} />
+            <IdleRedirectForm
+              defaultUrls={idleConfig.urls.join("\n")}
+              defaultRotateMinutes={idleConfig.rotateMinutes}
+            />
           </div>
 
           <form action={toggleIdleRedirectAction} className="mt-3">

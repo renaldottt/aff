@@ -10,27 +10,47 @@ function SubmitButton() {
   const { pending } = useFormStatus();
   return (
     <button type="submit" disabled={pending} className="neo-btn bg-white sm:w-auto">
-      {pending ? "Menyimpan..." : "Simpan Link"}
+      {pending ? "Menyimpan..." : "Simpan"}
     </button>
   );
 }
 
-export default function IdleRedirectForm({ defaultUrl }: { defaultUrl: string }) {
+export default function IdleRedirectForm({
+  defaultUrls,
+  defaultRotateMinutes,
+}: {
+  defaultUrls: string;
+  defaultRotateMinutes: number;
+}) {
   const [state, formAction] = useActionState(saveIdleRedirectAction, initialState);
 
   return (
     <form action={formAction} className="space-y-3">
       <div>
-        <label htmlFor="idle-code" className="neo-label">
-          Link Shopee Affiliate
+        <label htmlFor="idle-urls" className="neo-label">
+          Link Shopee Affiliate <span className="text-black/40 normal-case">(1 link per baris, bisa banyak)</span>
+        </label>
+        <textarea
+          id="idle-urls"
+          name="urls"
+          rows={6}
+          defaultValue={defaultUrls}
+          placeholder={"https://s.shopee.co.id/link-a\nhttps://s.shopee.co.id/link-b\nhttps://s.shopee.co.id/link-c"}
+          className="neo-input font-mono text-sm"
+        />
+      </div>
+
+      <div className="max-w-[220px]">
+        <label htmlFor="idle-rotate" className="neo-label">
+          Rotasi tiap (menit)
         </label>
         <input
-          id="idle-code"
-          name="code"
-          type="text"
-          defaultValue={defaultUrl}
-          placeholder="https://s.shopee.co.id/..."
-          className="neo-input font-mono text-sm"
+          id="idle-rotate"
+          name="rotateMinutes"
+          type="number"
+          min={1}
+          defaultValue={defaultRotateMinutes}
+          className="neo-input"
         />
       </div>
 

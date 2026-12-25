@@ -3,6 +3,7 @@
 import { headers } from "next/headers";
 import { detectDevice } from "@/lib/device";
 import { getYouTubeId } from "@/lib/youtube";
+import { parseIdleRedirectConfig, pickActiveIdleUrl } from "@/lib/idleRedirect";
 import { prisma } from "@/lib/prisma";
 
 export type VideoMeta = {
@@ -20,11 +21,19 @@ export type PublicAd = {
 
 export async function getActiveAds(): Promise<PublicAd[]> {
   try {
-    return await prisma.ad.findMany({
+    const ads = await prisma.ad.findMany({
       where: { isActive: true },
       orderBy: { createdAt: "desc" },
       select: { id: true, name: true, type: true, code: true, position: true },
     });
+
+    return ads
+      .map((ad) => {
+        if (ad.position !== "safelink_idle_redirect") return ad;
+        const activeUrl = pickActiveIdleUrl(parseIdleRedirectConfig(ad.code));
+        return activeUrl ? { ...ad, code: activeUrl } : null;
+      })
+      .filter((ad): ad is PublicAd => ad !== null);
   } catch {
     return [];
   }
