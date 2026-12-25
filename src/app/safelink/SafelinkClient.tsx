@@ -22,21 +22,13 @@ function AdSlot({ ads }: { ads: PublicAd[] }) {
     <div className="mx-auto w-full max-w-3xl space-y-3 px-4 pt-4">
       {ads.map((ad) => (
         <div key={ad.id} className="overflow-hidden rounded-lg border-4 border-black bg-white shadow-neo">
-          <p className="border-b-2 border-black bg-black px-4 py-2 text-[10px] font-extrabold tracking-widest text-white uppercase">
-            Iklan
-          </p>
           {ad.type === "affiliate" ? (
-            <a
-              href={ad.code}
-              target="_blank"
-              rel="noopener noreferrer nofollow sponsored"
-              className="block px-4 py-4 text-sm font-bold text-black hover:bg-yellow-200"
-            >
-              {ad.name || "Lihat penawaran"} →
+            <a href={ad.code} target="_blank" rel="noopener noreferrer nofollow sponsored" className="block">
+              {ad.name ? <span className="block px-4 py-4 text-sm font-bold text-black hover:bg-yellow-200">{ad.name}</span> : null}
             </a>
           ) : (
             <div
-              className="px-4 py-4 text-sm text-black [&_a]:font-bold [&_a]:text-pink-600 [&_a]:underline [&_img]:max-w-full"
+              className="[&_a]:block [&_img]:block [&_img]:w-full"
               dangerouslySetInnerHTML={{ __html: ad.code }}
             />
           )}
