@@ -18,7 +18,7 @@ function IdleRedirectToast({ type, message }: { type: "error" | "success"; messa
 
   return (
     <div
-      className={`fixed right-4 bottom-4 z-50 max-w-sm rounded-lg border-4 border-black px-4 py-3 text-sm font-bold text-black shadow-neo-lg ${
+      className={`fixed top-4 right-4 z-50 max-w-sm rounded-lg border-4 border-black px-4 py-3 text-sm font-bold text-black shadow-neo-lg ${
         type === "error" ? "bg-red-400" : "bg-lime-300"
       }`}
     >
