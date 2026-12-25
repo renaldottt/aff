@@ -3,6 +3,7 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import { getYouTubeId } from "@/lib/youtube";
+import HtmlAdFrame from "./HtmlAdFrame";
 import {
   getActiveAds,
   getVideoMeta,
@@ -27,10 +28,7 @@ function AdSlot({ ads }: { ads: PublicAd[] }) {
               {ad.name ? <span className="block px-4 py-4 text-sm font-bold text-black hover:bg-yellow-200">{ad.name}</span> : null}
             </a>
           ) : (
-            <div
-              className="[&_a]:block [&_img]:block [&_img]:w-full"
-              dangerouslySetInnerHTML={{ __html: ad.code }}
-            />
+            <HtmlAdFrame html={ad.code} />
           )}
         </div>
       ))}
