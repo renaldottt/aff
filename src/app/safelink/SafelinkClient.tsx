@@ -12,6 +12,9 @@ import {
 } from "./actions";
 
 const COUNTDOWN_SECONDS = 5;
+const IDLE_MS = 15000;
+const MAX_IDLE_HITS = 5;
+const IDLE_HITS_KEY = "safelink_idle_hits";
 
 function AdSlot({ ads }: { ads: PublicAd[] }) {
   if (ads.length === 0) return null;
@@ -122,6 +125,52 @@ export default function SafelinkClient() {
     const t = window.setTimeout(() => setSeconds((s) => s - 1), 1000);
     return () => window.clearTimeout(t);
   }, [seconds, targetId]);
+
+  const idleAdUrl = ads.find((ad) => ad.position === "safelink_idle_redirect")?.code;
+
+  useEffect(() => {
+    if (!targetId || !idleAdUrl) return;
+
+    let idleTimer: number | undefined;
+    let armed = false;
+    let lastReset = 0;
+
+    function hitsUsed() {
+      return Number(window.sessionStorage.getItem(IDLE_HITS_KEY) || "0");
+    }
+
+    function armIfAllowed() {
+      if (hitsUsed() < MAX_IDLE_HITS) armed = true;
+    }
+
+    function resetIdleTimer() {
+      const now = Date.now();
+      if (now - lastReset < 500) return;
+      lastReset = now;
+      window.clearTimeout(idleTimer);
+      idleTimer = window.setTimeout(armIfAllowed, IDLE_MS);
+    }
+
+    function handleClick() {
+      if (!armed) return;
+      armed = false;
+      window.open(idleAdUrl, "_blank", "noopener");
+      const used = hitsUsed() + 1;
+      window.sessionStorage.setItem(IDLE_HITS_KEY, String(used));
+      resetIdleTimer();
+    }
+
+    const activityEvents: (keyof DocumentEventMap)[] = ["mousemove", "scroll", "keydown", "touchstart"];
+    activityEvents.forEach((event) => document.addEventListener(event, resetIdleTimer, { passive: true }));
+    document.addEventListener("click", handleClick, true);
+    resetIdleTimer();
+
+    return () => {
+      window.clearTimeout(idleTimer);
+      activityEvents.forEach((event) => document.removeEventListener(event, resetIdleTimer));
+      document.removeEventListener("click", handleClick, true);
+    };
+  }, [targetId, idleAdUrl]);
 
   const canContinue = Boolean(targetId) && seconds <= 0 && !pending;
   const progress = targetId

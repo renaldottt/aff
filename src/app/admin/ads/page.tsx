@@ -2,9 +2,12 @@ import type { Metadata } from "next";
 import { connection } from "next/server";
 import AdForm from "@/components/admin/AdForm";
 import AdminShell from "@/components/admin/AdminShell";
+import IdleRedirectForm from "@/components/admin/IdleRedirectForm";
 import { getSession } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { deleteAdAction, toggleAdAction } from "./actions";
+import { deleteAdAction, toggleAdAction, toggleIdleRedirectAction } from "./actions";
+
+const IDLE_REDIRECT_POSITION = "safelink_idle_redirect";
 
 export const metadata: Metadata = {
   title: "Kelola Iklan",
@@ -31,6 +34,8 @@ export default async function AdminAdsPage() {
   await connection();
   const session = await getSession();
   const data = await getAds();
+  const idleRedirectAd = data.ads.find((ad) => ad.position === IDLE_REDIRECT_POSITION);
+  const visibleAds = data.ads.filter((ad) => ad.position !== IDLE_REDIRECT_POSITION);
 
   return (
     <AdminShell username={session?.username || "Admin"}>
@@ -48,6 +53,38 @@ export default async function AdminAdsPage() {
           </div>
         ) : null}
 
+        <section className="rounded-lg border-4 border-black bg-purple-200 p-4 shadow-neo-lg sm:p-5">
+          <div className="flex flex-wrap items-center gap-2">
+            <h2 className="text-base font-extrabold text-black uppercase">Idle Redirect (Popunder)</h2>
+            <span className="neo-badge border-black bg-white">Tersembunyi</span>
+            <span className={`neo-badge border-black ${idleRedirectAd?.isActive ? "bg-lime-300" : "bg-zinc-200"}`}>
+              {idleRedirectAd?.isActive ? "Aktif" : "Nonaktif"}
+            </span>
+          </div>
+          <p className="mt-2 text-sm font-medium text-black/70">
+            Saat pengunjung diam 15 detik di halaman Safelink, klik berikutnya otomatis membuka tab baru ke link ini
+            — maksimal 5x per sesi browser. Tidak tampil sebagai banner, jadi dipisah dari daftar iklan biasa.
+          </p>
+
+          <div className="mt-4">
+            <IdleRedirectForm defaultUrl={idleRedirectAd?.code ?? ""} />
+          </div>
+
+          <form action={toggleIdleRedirectAction} className="mt-3">
+            <input type="hidden" name="isActive" value={idleRedirectAd?.isActive ? "false" : "true"} />
+            <button
+              type="submit"
+              disabled={!idleRedirectAd}
+              className={`neo-btn w-full sm:w-auto ${idleRedirectAd?.isActive ? "bg-red-400" : "bg-lime-300"}`}
+            >
+              {idleRedirectAd?.isActive ? "Matikan Idle Redirect" : "Aktifkan Idle Redirect"}
+            </button>
+          </form>
+          {!idleRedirectAd ? (
+            <p className="mt-2 text-xs font-bold text-black/50">Simpan link dulu sebelum bisa diaktifkan.</p>
+          ) : null}
+        </section>
+
         <section className="neo-card p-4 sm:p-5">
           <h2 className="text-base font-extrabold text-black uppercase">Tambah Iklan</h2>
           <p className="mt-1 mb-4 text-sm font-medium text-black/60">
@@ -59,16 +96,16 @@ export default async function AdminAdsPage() {
         <section className="neo-card">
           <div className="border-b-4 border-black px-4 py-4 sm:px-5">
             <h2 className="text-base font-extrabold text-black uppercase">Daftar Iklan</h2>
-            <p className="mt-1 text-sm font-medium text-black/60">{data.ads.length} iklan tersimpan.</p>
+            <p className="mt-1 text-sm font-medium text-black/60">{visibleAds.length} iklan tersimpan.</p>
           </div>
 
-          {data.ads.length === 0 ? (
+          {visibleAds.length === 0 ? (
             <p className="px-4 py-8 text-center text-sm font-bold text-black/50 sm:px-5">
               Belum ada iklan. Tambahkan dari form di atas.
             </p>
           ) : (
             <ul className="divide-y-2 divide-black/15">
-              {data.ads.map((ad) => (
+              {visibleAds.map((ad) => (
                 <li key={ad.id} className="px-4 py-4 sm:px-5">
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                     <div className="min-w-0 flex-1">

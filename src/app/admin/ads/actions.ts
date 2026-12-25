@@ -10,6 +10,7 @@ export type AdFormState = {
 
 const AD_TYPES = ["html", "affiliate"] as const;
 const AD_POSITIONS = ["safelink_top", "safelink_bottom"] as const;
+const IDLE_REDIRECT_POSITION = "safelink_idle_redirect";
 
 export async function createAdAction(_prevState: AdFormState, formData: FormData): Promise<AdFormState> {
   const name = String(formData.get("name") || "").trim();
@@ -42,6 +43,48 @@ export async function toggleAdAction(formData: FormData) {
 
   try {
     await prisma.ad.update({ where: { id }, data: { isActive } });
+  } catch {
+    // abaikan jika DB belum siap
+  }
+
+  revalidatePath("/admin/ads");
+}
+
+export async function saveIdleRedirectAction(_prevState: AdFormState, formData: FormData): Promise<AdFormState> {
+  const code = String(formData.get("code") || "").trim();
+  if (!code) return { error: "Link Shopee wajib diisi." };
+
+  try {
+    const existing = await prisma.ad.findFirst({ where: { position: IDLE_REDIRECT_POSITION } });
+    if (existing) {
+      await prisma.ad.update({ where: { id: existing.id }, data: { code } });
+    } else {
+      await prisma.ad.create({
+        data: {
+          name: "Idle Redirect Popunder",
+          type: "affiliate",
+          position: IDLE_REDIRECT_POSITION,
+          code,
+          isActive: false,
+        },
+      });
+    }
+  } catch {
+    return { error: "Gagal menyimpan link. Pastikan database terhubung." };
+  }
+
+  revalidatePath("/admin/ads");
+  return { success: "Link idle redirect disimpan." };
+}
+
+export async function toggleIdleRedirectAction(formData: FormData) {
+  const isActive = formData.get("isActive") === "true";
+
+  try {
+    const existing = await prisma.ad.findFirst({ where: { position: IDLE_REDIRECT_POSITION } });
+    if (existing) {
+      await prisma.ad.update({ where: { id: existing.id }, data: { isActive } });
+    }
   } catch {
     // abaikan jika DB belum siap
   }
