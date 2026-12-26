@@ -11,6 +11,7 @@ model Link {
   id        String   @id @default(cuid())
   youtubeId String
   title     String?
+  isActive  Boolean  @default(true)
   createdAt DateTime @default(now())
   clicks    Click[]
 

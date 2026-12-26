@@ -10,6 +10,7 @@ import DeviceChart from "@/components/admin/charts/DeviceChart";
 import { getSession } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { buildClicksChart, buildDeviceChart, startOfDay } from "@/lib/stats";
+import { toggleLinkActiveAction } from "../actions";
 
 export const metadata: Metadata = {
   title: "Detail Video",
@@ -117,15 +118,32 @@ export default async function AdminLinkDetailPage({
   return (
     <AdminShell username={session?.username || "Admin"}>
       <div className="space-y-6">
-        <div>
-          <Link
-            href="/admin/links"
-            className="inline-flex min-h-9 items-center gap-1.5 text-sm font-bold text-black/60 hover:text-black"
-          >
-            <span aria-hidden="true">←</span> Kembali ke Daftar Video
-          </Link>
-          <h1 className="mt-3 text-2xl font-black tracking-tight text-black uppercase">{title}</h1>
-          <p className="mt-1 font-mono text-xs font-medium text-black/50">YouTube ID: {link.youtubeId}</p>
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+          <div>
+            <Link
+              href="/admin/links"
+              className="inline-flex min-h-9 items-center gap-1.5 text-sm font-bold text-black/60 hover:text-black"
+            >
+              <span aria-hidden="true">←</span> Kembali ke Daftar Video
+            </Link>
+            <div className="mt-3 flex flex-wrap items-center gap-3">
+              <h1 className="text-2xl font-black tracking-tight text-black uppercase">{title}</h1>
+              <span className={`neo-badge border-black ${link.isActive ? "bg-lime-300" : "bg-red-200"}`}>
+                {link.isActive ? "Aktif" : "Nonaktif"}
+              </span>
+            </div>
+            <p className="mt-1 font-mono text-xs font-medium text-black/50">YouTube ID: {link.youtubeId}</p>
+          </div>
+          <form action={toggleLinkActiveAction} className="self-start">
+            <input type="hidden" name="id" value={link.id} />
+            <input type="hidden" name="isActive" value={link.isActive ? "false" : "true"} />
+            <button
+              type="submit"
+              className={`neo-btn-sm font-extrabold ${link.isActive ? "bg-white" : "bg-lime-300"}`}
+            >
+              {link.isActive ? "Nonaktifkan Video" : "Aktifkan Video"}
+            </button>
+          </form>
         </div>
 
         <div className="overflow-hidden rounded-lg border-4 border-black bg-black shadow-neo-lg">

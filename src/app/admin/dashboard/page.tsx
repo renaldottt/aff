@@ -71,7 +71,8 @@ async function getDashboardData() {
         youtubeId: l.youtubeId,
         title: l.title || `Video ${l.youtubeId.slice(0, 6)}`,
         date: l.createdAt.toISOString().slice(0, 10),
-        status: "Aktif",
+        isActive: l.isActive,
+        status: l.isActive ? "Aktif" : "Nonaktif",
         clicks: l._count.clicks,
       })),
     };
@@ -226,7 +227,7 @@ export default async function AdminDashboardPage() {
                         <td className="px-4 py-3.5 font-bold text-black sm:px-5">{item.clicks}</td>
                         <td className="px-4 py-3.5 font-medium text-black/60 sm:px-5">{item.date}</td>
                         <td className="px-4 py-3.5 sm:px-5">
-                          <span className="neo-badge border-black bg-lime-300">
+                          <span className={`neo-badge border-black ${item.isActive ? "bg-lime-300" : "bg-red-200"}`}>
                             {item.status}
                           </span>
                         </td>

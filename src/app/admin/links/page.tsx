@@ -4,6 +4,7 @@ import { connection } from "next/server";
 import AdminShell from "@/components/admin/AdminShell";
 import { getSession } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { toggleLinkActiveAction } from "./actions";
 
 export const metadata: Metadata = {
   title: "Semua Video",
@@ -14,9 +15,14 @@ export const instant = false;
 
 const PAGE_SIZE = 20;
 
-type SearchParams = Promise<{ q?: string; page?: string }>;
+type SearchParams = Promise<{ q?: string; page?: string; sort?: string }>;
+type SortKey = "latest" | "clicks";
 
-async function getLinks(q: string, page: number) {
+function normalizeSort(value?: string): SortKey {
+  return value === "clicks" ? "clicks" : "latest";
+}
+
+async function getLinks(q: string, page: number, sort: SortKey) {
   try {
     const where = q
       ? {
@@ -27,11 +33,16 @@ async function getLinks(q: string, page: number) {
         }
       : {};
 
+    const orderBy =
+      sort === "clicks"
+        ? [{ clicks: { _count: "desc" as const } }, { createdAt: "desc" as const }]
+        : [{ createdAt: "desc" as const }];
+
     const [total, links] = await Promise.all([
       prisma.link.count({ where }),
       prisma.link.findMany({
         where,
-        orderBy: { createdAt: "desc" },
+        orderBy,
         skip: (page - 1) * PAGE_SIZE,
         take: PAGE_SIZE,
         include: { _count: { select: { clicks: true } } },
@@ -48,7 +59,7 @@ async function getLinks(q: string, page: number) {
         youtubeId: l.youtubeId,
         title: l.title || `Video ${l.youtubeId.slice(0, 6)}`,
         date: l.createdAt.toISOString().slice(0, 10),
-        status: "Aktif",
+        isActive: l.isActive,
         clicks: l._count.clicks,
       })),
     };
@@ -64,9 +75,10 @@ async function getLinks(q: string, page: number) {
   }
 }
 
-function pageHref(q: string, page: number) {
+function pageHref(q: string, sort: SortKey, page: number) {
   const params = new URLSearchParams();
   if (q) params.set("q", q);
+  if (sort !== "latest") params.set("sort", sort);
   if (page > 1) params.set("page", String(page));
   const qs = params.toString();
   return `/admin/links${qs ? `?${qs}` : ""}`;
@@ -81,11 +93,12 @@ export default async function AdminLinksPage({
   const session = await getSession();
   const sp = await searchParams;
   const q = (sp.q || "").trim();
+  const sort = normalizeSort(sp.sort);
   const requestedPage = Number.parseInt(sp.page || "1", 10);
   const page = Number.isFinite(requestedPage) && requestedPage > 0 ? requestedPage : 1;
-  const data = await getLinks(q, page);
+  const data = await getLinks(q, page, sort);
   const safePage = Math.min(data.page, data.totalPages);
-  const display = safePage !== data.page ? await getLinks(q, safePage) : data;
+  const display = safePage !== data.page ? await getLinks(q, safePage, sort) : data;
 
   const from = display.total === 0 ? 0 : (display.page - 1) * display.pageSize + 1;
   const to = Math.min(display.page * display.pageSize, display.total);
@@ -114,29 +127,39 @@ export default async function AdminLinksPage({
 
         <section className="neo-card">
           <div className="border-b-4 border-black px-4 py-4 sm:px-5">
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
               <div>
                 <h2 className="text-base font-extrabold text-black uppercase">Daftar Video</h2>
                 <p className="mt-1 text-sm font-medium text-black/60">
-                  Cari berdasarkan judul atau ID YouTube.
+                  Cari, urutkan, dan aktif/nonaktifkan video.
                 </p>
               </div>
-              <form action="/admin/links" method="get" className="flex w-full gap-2 sm:w-auto">
+              <form action="/admin/links" method="get" className="flex w-full flex-col gap-2 sm:flex-row lg:w-auto">
                 <input
                   type="text"
                   name="q"
                   defaultValue={q}
                   placeholder="Cari judul / ID..."
-                  className="min-h-10 w-full rounded-md border-2 border-black bg-amber-50 px-3 py-2 text-sm font-medium text-black placeholder:text-black/40 outline-none focus:bg-white sm:w-64"
+                  className="min-h-10 w-full rounded-md border-2 border-black bg-amber-50 px-3 py-2 text-sm font-medium text-black placeholder:text-black/40 outline-none focus:bg-white sm:w-56"
                 />
-                <button type="submit" className="neo-btn-sm bg-yellow-300 font-extrabold">
-                  Cari
-                </button>
-                {q ? (
-                  <Link href="/admin/links" className="neo-btn-sm bg-white font-extrabold">
-                    Reset
-                  </Link>
-                ) : null}
+                <select
+                  name="sort"
+                  defaultValue={sort}
+                  className="min-h-10 rounded-md border-2 border-black bg-white px-3 py-2 text-sm font-bold text-black outline-none"
+                >
+                  <option value="latest">Terbaru</option>
+                  <option value="clicks">Klik terbanyak</option>
+                </select>
+                <div className="flex gap-2">
+                  <button type="submit" className="neo-btn-sm bg-yellow-300 font-extrabold">
+                    Terapkan
+                  </button>
+                  {q || sort !== "latest" ? (
+                    <Link href="/admin/links" className="neo-btn-sm bg-white font-extrabold">
+                      Reset
+                    </Link>
+                  ) : null}
+                </div>
               </form>
             </div>
           </div>
@@ -150,12 +173,13 @@ export default async function AdminLinksPage({
                   <th className="px-4 py-3 font-bold uppercase sm:px-5">Klik</th>
                   <th className="px-4 py-3 font-bold uppercase sm:px-5">Tanggal</th>
                   <th className="px-4 py-3 font-bold uppercase sm:px-5">Status</th>
+                  <th className="px-4 py-3 font-bold uppercase sm:px-5">Aksi</th>
                 </tr>
               </thead>
               <tbody>
                 {display.links.length === 0 ? (
                   <tr>
-                    <td colSpan={5} className="px-4 py-6 text-center font-bold text-black/50 sm:px-5">
+                    <td colSpan={6} className="px-4 py-6 text-center font-bold text-black/50 sm:px-5">
                       {q ? "Tidak ada video yang cocok dengan pencarian." : "Belum ada video. Buat link dari halaman Generate."}
                     </td>
                   </tr>
@@ -174,7 +198,21 @@ export default async function AdminLinksPage({
                       <td className="px-4 py-3.5 font-bold text-black sm:px-5">{item.clicks}</td>
                       <td className="px-4 py-3.5 font-medium text-black/60 sm:px-5">{item.date}</td>
                       <td className="px-4 py-3.5 sm:px-5">
-                        <span className="neo-badge border-black bg-lime-300">{item.status}</span>
+                        <span className={`neo-badge border-black ${item.isActive ? "bg-lime-300" : "bg-red-200"}`}>
+                          {item.isActive ? "Aktif" : "Nonaktif"}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3.5 sm:px-5">
+                        <form action={toggleLinkActiveAction}>
+                          <input type="hidden" name="id" value={item.id} />
+                          <input type="hidden" name="isActive" value={item.isActive ? "false" : "true"} />
+                          <button
+                            type="submit"
+                            className={`neo-btn-sm font-extrabold ${item.isActive ? "bg-white" : "bg-lime-300"}`}
+                          >
+                            {item.isActive ? "Nonaktifkan" : "Aktifkan"}
+                          </button>
+                        </form>
                       </td>
                     </tr>
                   ))
@@ -189,7 +227,7 @@ export default async function AdminLinksPage({
             </p>
             <div className="flex items-center gap-2">
               {display.page > 1 ? (
-                <Link href={pageHref(q, display.page - 1)} className="neo-btn-sm bg-white font-extrabold">
+                <Link href={pageHref(q, sort, display.page - 1)} className="neo-btn-sm bg-white font-extrabold">
                   Sebelumnya
                 </Link>
               ) : (
@@ -199,7 +237,7 @@ export default async function AdminLinksPage({
                 {display.page} / {display.totalPages}
               </span>
               {display.page < display.totalPages ? (
-                <Link href={pageHref(q, display.page + 1)} className="neo-btn-sm bg-white font-extrabold">
+                <Link href={pageHref(q, sort, display.page + 1)} className="neo-btn-sm bg-white font-extrabold">
                   Berikutnya
                 </Link>
               ) : (
