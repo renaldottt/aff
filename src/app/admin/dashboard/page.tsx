@@ -100,7 +100,7 @@ export default async function AdminDashboardPage() {
   const data = await getDashboardData();
 
   const stats = [
-    { label: "Total Video", value: String(data.stats.totalLinks), note: "Link tersimpan" },
+    { label: "Total Video", value: String(data.stats.totalLinks), note: "Link tersimpan", href: "/admin/links" },
     { label: "Total Klik", value: String(data.stats.totalClicks), note: "Semua waktu" },
     { label: "Klik Hari Ini", value: String(data.stats.clicksToday), note: "Hari ini" },
     { label: "Aktif", value: data.stats.activeRate, note: "Link berjalan" },
@@ -121,18 +121,31 @@ export default async function AdminDashboardPage() {
         ) : null}
 
         <section className="grid grid-cols-2 gap-4 xl:grid-cols-4">
-          {stats.map((stat, i) => (
-            <div
-              key={stat.label}
-              className={`rounded-lg border-4 border-black p-4 shadow-neo sm:p-5 ${STAT_COLORS[i % STAT_COLORS.length]}`}
-            >
-              <p className="text-sm font-bold text-black/70">{stat.label}</p>
-              <p className="mt-2 text-2xl font-black tracking-tight text-black sm:text-3xl">
-                {stat.value}
-              </p>
-              <p className="mt-2 text-xs font-bold text-black/60">{stat.note}</p>
-            </div>
-          ))}
+          {stats.map((stat, i) => {
+            const className = `rounded-lg border-4 border-black p-4 shadow-neo sm:p-5 ${STAT_COLORS[i % STAT_COLORS.length]}`;
+            const content = (
+              <>
+                <p className="text-sm font-bold text-black/70">{stat.label}</p>
+                <p className="mt-2 text-2xl font-black tracking-tight text-black sm:text-3xl">
+                  {stat.value}
+                </p>
+                <p className="mt-2 text-xs font-bold text-black/60">
+                  {stat.note}
+                  {"href" in stat && stat.href ? <span className="ml-1 underline decoration-2 underline-offset-2">Lihat semua →</span> : null}
+                </p>
+              </>
+            );
+
+            return "href" in stat && stat.href ? (
+              <Link key={stat.label} href={stat.href} className={`${className} block transition hover:-translate-y-0.5 hover:shadow-neo-lg`}>
+                {content}
+              </Link>
+            ) : (
+              <div key={stat.label} className={className}>
+                {content}
+              </div>
+            );
+          })}
         </section>
 
         <section className="grid gap-6 xl:grid-cols-3">
@@ -170,9 +183,14 @@ export default async function AdminDashboardPage() {
                 <h2 className="text-base font-extrabold text-black uppercase">Link Terbaru</h2>
                 <p className="mt-1 text-sm font-medium text-black/60">Daftar safelink/video terbaru.</p>
               </div>
-              <Link href="/admin/generate" className="neo-btn-primary hidden !min-h-0 px-4 py-2.5 text-xs sm:inline-flex">
-                Buat Link
-              </Link>
+              <div className="flex items-center gap-2">
+                <Link href="/admin/links" className="neo-btn !min-h-0 bg-white px-3 py-2.5 text-xs sm:px-4">
+                  Lihat semua video
+                </Link>
+                <Link href="/admin/generate" className="neo-btn-primary hidden !min-h-0 px-4 py-2.5 text-xs sm:inline-flex">
+                  Buat Link
+                </Link>
+              </div>
             </div>
 
             <div className="overflow-x-auto">

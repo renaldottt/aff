@@ -119,10 +119,10 @@ export default async function AdminLinkDetailPage({
       <div className="space-y-6">
         <div>
           <Link
-            href="/admin/dashboard"
+            href="/admin/links"
             className="inline-flex min-h-9 items-center gap-1.5 text-sm font-bold text-black/60 hover:text-black"
           >
-            <span aria-hidden="true">←</span> Kembali ke Dashboard
+            <span aria-hidden="true">←</span> Kembali ke Daftar Video
           </Link>
           <h1 className="mt-3 text-2xl font-black tracking-tight text-black uppercase">{title}</h1>
           <p className="mt-1 font-mono text-xs font-medium text-black/50">YouTube ID: {link.youtubeId}</p>

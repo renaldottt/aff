@@ -7,6 +7,7 @@ import { logoutAction } from "@/app/admin/actions";
 
 const navItems = [
   { href: "/admin/dashboard", label: "Dashboard" },
+  { href: "/admin/links", label: "Video" },
   { href: "/admin/ads", label: "Iklan" },
   { href: "/admin/generate", label: "Generate Link" },
 ];
@@ -41,7 +42,7 @@ export default function AdminShell({
           <div className="border-t-4 border-black px-4 py-3">
             <nav className="flex flex-col gap-2">
               {navItems.map((item) => {
-                const active = pathname === item.href;
+                const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
                 return (
                   <Link
                     key={item.href}
@@ -81,7 +82,7 @@ export default function AdminShell({
             <p className="mb-2 px-3 text-xs font-bold tracking-wider text-black/50 uppercase">Menu</p>
             <div className="space-y-2">
               {navItems.map((item) => {
-                const active = pathname === item.href;
+                const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
                 return (
                   <Link
                     key={item.href}
