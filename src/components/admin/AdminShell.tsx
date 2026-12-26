@@ -9,7 +9,6 @@ const navItems = [
   { href: "/admin/dashboard", label: "Dashboard" },
   { href: "/admin/links", label: "Video" },
   { href: "/admin/ads", label: "Iklan" },
-  { href: "/admin/generate", label: "Generate Link" },
 ];
 
 export default function AdminShell({

@@ -3,8 +3,8 @@
 Aplikasi Next.js (App Router, TypeScript, Tailwind) untuk pemutar video YouTube via embed, safelink dengan pencatatan klik, generator link, dan dashboard admin.
 
 ## Fitur
-- `/` — halaman depan (Generate Link)
-- `/admin/generate` — buat safelink dari URL/ID YouTube (di area admin)
+- `/` — halaman depan
+- `/admin/links` — daftar video + form generate safelink dari URL/ID YouTube (di `#generate`)
 - `/safelink?id=ID_YOUTUBE` — tunggu sebentar lalu lanjut ke video, mencatat klik + device
 - `/watch?id=ID_YOUTUBE` — pemutar video penuh (YouTube iframe)
 - `/admin/login` — login admin (berbasis env + session cookie)

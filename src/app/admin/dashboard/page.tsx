@@ -188,7 +188,7 @@ export default async function AdminDashboardPage() {
                 <Link href="/admin/links" className="neo-btn !min-h-0 bg-white px-3 py-2.5 text-xs sm:px-4">
                   Lihat semua video
                 </Link>
-                <Link href="/admin/generate" className="neo-btn-primary hidden !min-h-0 px-4 py-2.5 text-xs sm:inline-flex">
+                <Link href="/admin/links#generate" className="neo-btn-primary hidden !min-h-0 px-4 py-2.5 text-xs sm:inline-flex">
                   Buat Link
                 </Link>
               </div>
@@ -247,7 +247,7 @@ export default async function AdminDashboardPage() {
               <p className="mt-1 text-sm font-medium text-black/60">Shortcut untuk tugas umum.</p>
             </div>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-              <Link href="/admin/generate" className="neo-btn-primary !min-h-0 px-4 py-3 text-xs">
+              <Link href="/admin/links#generate" className="neo-btn-primary !min-h-0 px-4 py-3 text-xs">
                 Generate Safelink
               </Link>
               <Link href="/safelink?id=9bZkp7q19f0" className="neo-btn !min-h-0 bg-white px-4 py-3 text-xs">

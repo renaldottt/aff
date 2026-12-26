@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
 import AdminShell from "@/components/admin/AdminShell";
+import GenerateClient from "./GenerateClient";
 import { getSession } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { toggleLinkActiveAction } from "./actions";
@@ -114,10 +115,12 @@ export default async function AdminLinksPage({
               {display.total} video/link tersimpan.
             </p>
           </div>
-          <Link href="/admin/generate" className="neo-btn-primary !min-h-0 px-4 py-2.5 text-xs self-start sm:self-auto">
+          <Link href="#generate" className="neo-btn-primary !min-h-0 px-4 py-2.5 text-xs self-start sm:self-auto">
             Buat Link
           </Link>
         </div>
+
+        <GenerateClient />
 
         {"dbError" in display && display.dbError ? (
           <div className="rounded-lg border-4 border-black bg-orange-300 px-4 py-3 text-sm font-bold text-black shadow-neo-sm">
