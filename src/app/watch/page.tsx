@@ -16,6 +16,7 @@ async function isLinkInactive(youtubeId: string) {
   try {
     const link = await prisma.link.findFirst({
       where: { youtubeId },
+      orderBy: { createdAt: "desc" },
       select: { isActive: true },
     });
     return link ? !link.isActive : false;
@@ -59,10 +60,7 @@ function GoneState() {
         <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full border-4 border-black bg-red-200 text-3xl font-black text-black">
           !
         </div>
-        <p className="mt-5 text-xl font-black uppercase tracking-tight text-black">Video sudah hilang</p>
-        <p className="mt-2 text-sm font-medium text-black/60">
-          Video ini sudah tidak tersedia atau telah dinonaktifkan oleh admin.
-        </p>
+        <p className="mt-5 text-xl font-black uppercase tracking-tight text-black">Video ini sudah tidak tersedia</p>
       </div>
     </main>
   );

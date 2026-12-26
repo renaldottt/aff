@@ -71,7 +71,10 @@ export async function trackAndGetWatchUrl(youtubeIdInput: string) {
   try {
     const device = detectDevice((await headers()).get("user-agent"));
 
-    const existing = await prisma.link.findFirst({ where: { youtubeId } });
+    const existing = await prisma.link.findFirst({
+      where: { youtubeId },
+      orderBy: { createdAt: "desc" },
+    });
     const link = existing ?? (await prisma.link.create({ data: { youtubeId } }));
 
     await prisma.click.create({

@@ -9,7 +9,14 @@ export async function toggleLinkActiveAction(formData: FormData) {
   if (!id) return;
 
   try {
-    await prisma.link.update({ where: { id }, data: { isActive } });
+    const link = await prisma.link.findUnique({
+      where: { id },
+      select: { youtubeId: true },
+    });
+    if (!link) return;
+
+    // Update semua record dengan youtubeId yang sama agar tidak ada duplikat yang saling bertabrakan.
+    await prisma.link.updateMany({ where: { youtubeId: link.youtubeId }, data: { isActive } });
   } catch {
     // abaikan jika DB belum siap
   }
